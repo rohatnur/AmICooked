@@ -16,7 +16,36 @@
 <body>
 
     <header class="navbar">
-        <a href="/" class="logo">AmICooked</a>
+
+        <a href="{% url 'dashboard:home' %}" class="logo">
+            AmICooked
+        </a>
+
+        <nav>
+
+            {% if user.is_authenticated %}
+
+                <span>Hello, {{ user.username }}!</span>
+
+                <form method="POST"
+                    action="{% url 'accounts:logout' %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit">Logout</button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'accounts:login' %}">Login</a>
+
+                <a href="{% url 'accounts:register' %}">Register</a>
+
+            {% endif %}
+
+        </nav>
+
     </header>
 
     <main class="main-container">

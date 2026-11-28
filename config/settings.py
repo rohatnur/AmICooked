@@ -142,3 +142,11 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOCALE_PATHS = [
     BASE_DIR / 'locale',
 ]
+
+LOGIN_URL = 'accounts:login'
+
+LOGIN_REDIRECT_URL = 'dashboard:home'
+
+LOGOUT_REDIRECT_URL = 'dashboard:home'
+
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
