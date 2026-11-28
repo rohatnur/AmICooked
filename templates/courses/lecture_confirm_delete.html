@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Lecture | AmICooked{% endblock %}
+
+{% block content %}
+
+<section class="form-card">
+
+    <h1>Delete Lecture</h1>
+
+    <p>
+        Are you sure you want to delete
+        "{{ lecture.title }}"?
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <button type="submit">Delete Lecture</button>
+
+    </form>
+
+    <a href="{% url 'courses:course_detail' lecture.course.pk %}">
+        Cancel
+    </a>
+
+</section>
+
+{% endblock %}

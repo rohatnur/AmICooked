@@ -27,6 +27,10 @@
 
                 <span>Hello, {{ user.username }}!</span>
 
+                <a href="{% url 'courses:course_list' %}">
+                My Courses
+                </a>
+
                 <form method="POST"
                     action="{% url 'accounts:logout' %}">
 

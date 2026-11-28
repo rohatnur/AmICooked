@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}My Courses | AmICooked{% endblock %}
+
+{% block content %}
+
+<h1>My Courses</h1>
+
+<p>Manage your courses and study progress.</p>
+
+<a href="{% url 'courses:course_create' %}">
+    + Add Course
+</a>
+
+<div class="course-grid">
+
+    {% for course in courses %}
+
+        <article class="course-card">
+
+            <h2>
+                <a href="{% url 'courses:course_detail' course.pk %}">
+                    {{ course.name }}
+                </a>
+            </h2>
+
+            <p>{{ course.description }}</p>
+
+            <p>
+                Lectures: {{ course.lecture_notes.count }}
+            </p>
+
+            <a href="{% url 'courses:course_update' course.pk %}">
+                Edit
+            </a>
+
+            <a href="{% url 'courses:course_delete' course.pk %}">
+                Delete
+            </a>
+
+        </article>
+
+    {% empty %}
+
+        <p>You have no courses yet. Add your first course!</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

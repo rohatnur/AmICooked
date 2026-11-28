@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Course | AmICooked{% endblock %}
+
+{% block content %}
+
+<section class="form-card">
+
+    <h1>Delete Course</h1>
+
+    <p>
+        Are you sure you want to delete
+        "{{ course.name }}"?
+    </p>
+
+    <p>
+        All lecture notes in this course
+        will also be deleted.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <button type="submit">Delete Course</button>
+
+    </form>
+
+    <a href="{% url 'courses:course_list' %}">
+        Cancel
+    </a>
+
+</section>
+
+{% endblock %}

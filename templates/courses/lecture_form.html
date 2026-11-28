@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} | AmICooked{% endblock %}
+
+{% block content %}
+
+<section class="form-card">
+
+    <h1>{{ title }}</h1>
+
+    <p>{{ course.name }}</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+
+            <div id="field-{{ field.name }}">
+
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+
+            </div>
+
+        {% endfor %}
+
+        <button type="submit">Save Lecture</button>
+
+    </form>
+
+    <a href="{% url 'courses:course_detail' course.pk %}">
+        Cancel
+    </a>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="{% static 'js/lecture-form.js' %}" defer></script>
+
+{% endblock %}
