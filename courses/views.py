@@ -1,8 +1,17 @@
+from django.utils.translation import gettext_lazy as _
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 
 from .models import Course, LectureNote
 from .forms import CourseForm, LectureNoteForm
+from django.utils import timezone
+from progress.services import record_progress
+from achievements.services import refresh_badges
+from planner.models import StudyPlan
+from planner.services import generate
+
+def refresh_plan(user):
+    if StudyPlan.objects.filter(user=user,active=True).exists(): generate(user)
 
 
 @login_required
@@ -36,7 +45,7 @@ def course_create(request):
     return render(
         request,
         'courses/course_form.html',
-        {'form': form, 'title': 'Add Course'}
+        {'form': form, 'title': _('Add Course')}
     )
 
 
@@ -59,7 +68,7 @@ def course_update(request, pk):
     return render(
         request,
         'courses/course_form.html',
-        {'form': form, 'title': 'Edit Course'}
+        {'form': form, 'title': _('Edit Course')}
     )
 
 
@@ -71,6 +80,7 @@ def course_delete(request, pk):
 
     if request.method == 'POST':
         course.delete()
+        refresh_plan(request.user)
         return redirect('courses:course_list')
 
     return render(
@@ -109,6 +119,8 @@ def lecture_create(request, course_pk):
             lecture = form.save(commit=False)
             lecture.course = course
             lecture.save()
+            refresh_badges(request.user)
+            refresh_plan(request.user)
 
             return redirect(
                 'courses:course_detail', pk=course.pk
@@ -123,7 +135,7 @@ def lecture_create(request, course_pk):
         {
             'form': form,
             'course': course,
-            'title': 'Add Lecture'
+            'title': _('Add Lecture')
         }
     )
 
@@ -135,6 +147,7 @@ def lecture_update(request, pk):
         course__user=request.user
     )
 
+    previous = lecture.progress
     if request.method == 'POST':
         form = LectureNoteForm(
             request.POST, instance=lecture
@@ -142,6 +155,9 @@ def lecture_update(request, pk):
 
         if form.is_valid():
             form.save()
+            record_progress(lecture,previous)
+            refresh_badges(request.user)
+            refresh_plan(request.user)
 
             return redirect(
                 'courses:course_detail',
@@ -157,7 +173,7 @@ def lecture_update(request, pk):
         {
             'form': form,
             'course': lecture.course,
-            'title': 'Edit Lecture'
+            'title': _('Edit Lecture')
         }
     )
 
@@ -172,6 +188,7 @@ def lecture_delete(request, pk):
     if request.method == 'POST':
         course_pk = lecture.course.pk
         lecture.delete()
+        refresh_plan(request.user)
 
         return redirect(
             'courses:course_detail', pk=course_pk

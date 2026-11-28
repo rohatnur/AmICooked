@@ -1,16 +1,14 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load i18n %}
 
 {% block title %}My Courses | AmICooked{% endblock %}
 
 {% block content %}
 
-<h1>My Courses</h1>
+<h1>{% trans "My Courses" %}</h1>
 
-<p>Manage your courses and study progress.</p>
+<p>{% trans "Manage your courses and study progress." %}</p>
 
-<a href="{% url 'courses:course_create' %}">
-    + Add Course
-</a>
+<a href="{% url 'courses:course_create' %}">+ {% trans "Add Course" %}</a>
 
 <div class="course-grid">
 
@@ -27,22 +25,18 @@
             <p>{{ course.description }}</p>
 
             <p>
-                Lectures: {{ course.lecture_notes.count }}
+                {% trans "Lectures" %}: {{ course.lecture_notes.count }}
             </p>
 
-            <a href="{% url 'courses:course_update' course.pk %}">
-                Edit
-            </a>
+            <a href="{% url 'courses:course_update' course.pk %}">{% trans "Edit" %}</a>
 
-            <a href="{% url 'courses:course_delete' course.pk %}">
-                Delete
-            </a>
+            <a href="{% url 'courses:course_delete' course.pk %}">{% trans "Delete" %}</a>
 
         </article>
 
     {% empty %}
 
-        <p>You have no courses yet. Add your first course!</p>
+        <p>{% trans "You have no courses yet. Add your first course!" %}</p>
 
     {% endfor %}
 

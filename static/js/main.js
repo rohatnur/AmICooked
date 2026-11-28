@@ -1,1 +1,1 @@
-// Shared JavaScript functions for AmICooked.
+function refreshCountdowns(){document.querySelectorAll('[data-countdown]').forEach(el=>{const ms=Math.max(0,new Date(el.dataset.countdown).getTime()-Date.now());const total=Math.floor(ms/60000);el.textContent=`${Math.floor(total/1440)}d ${String(Math.floor(total/60)%24).padStart(2,'0')}h ${String(total%60).padStart(2,'0')}m`;});}refreshCountdowns();setInterval(refreshCountdowns,30000);

@@ -1,0 +1,21 @@
+test_deadline_priority (test_engine.EngineTests.test_deadline_priority) ... ok
+test_exam_date_excluded (test_engine.EngineTests.test_exam_date_excluded) ... ok
+test_explicit_course_priority (test_engine.EngineTests.test_explicit_course_priority) ... ok
+test_fractional_capacity_after_progress (test_engine.EngineTests.test_fractional_capacity_after_progress) ... ok
+test_jokes_deterministic_and_bilingual (test_engine.EngineTests.test_jokes_deterministic_and_bilingual) ... ok
+test_limit_and_partial_notes (test_engine.EngineTests.test_limit_and_partial_notes) ... ok
+test_no_tasks_on_off_day (test_engine.EngineTests.test_no_tasks_on_off_day) ... ok
+test_normal_work_gets_space (test_engine.EngineTests.test_normal_work_gets_space) ... ok
+test_optional_minutes (test_engine.EngineTests.test_optional_minutes) ... ok
+test_override (test_engine.EngineTests.test_override) ... ok
+test_page_rounding_does_not_exceed_budget (test_engine.EngineTests.test_page_rounding_does_not_exceed_budget) ... ok
+test_risk_changes_with_capacity (test_engine.EngineTests.test_risk_changes_with_capacity) ... ok
+test_risk_empty_and_done (test_engine.EngineTests.test_risk_empty_and_done) ... ok
+test_risk_matches_design_example (test_engine.EngineTests.test_risk_matches_design_example) ... ok
+test_shared_note_not_double_counted (test_engine.EngineTests.test_shared_note_not_double_counted) ... ok
+test_zero_minutes (test_engine.EngineTests.test_zero_minutes) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.001s
+
+OK

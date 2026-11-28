@@ -1,7 +1,9 @@
+from django.utils.translation import gettext_lazy as _
 from django.db import models
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 
 class Course(models.Model):
@@ -55,6 +57,8 @@ class LectureNote(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    completed_at = models.DateTimeField(null=True, blank=True)
+
     def __str__(self):
         return self.title
 
@@ -62,15 +66,15 @@ class LectureNote(models.Model):
         super().clean()
 
         if self.page_count is not None:
-            if self.completed_pages > self.page_count:
+            if self.completed_pages is not None and self.completed_pages > self.page_count:
                 raise ValidationError({
                     'completed_pages':
-                    'Completed pages cannot exceed total pages.'
+                    _('Completed pages cannot exceed total pages.')
                 })
-        elif self.completed_pages != 0:
+        elif self.completed_pages not in (None, 0):
             raise ValidationError({
                 'completed_pages':
-                'Enter the total page count first.'
+                _('Enter the total page count first.')
             })
 
     def save(self, *args, **kwargs):
@@ -79,6 +83,11 @@ class LectureNote(models.Model):
                 self.completed_pages * 100
             ) // self.page_count
 
+        if self.progress == 100 and self.completed_at is None:
+            self.completed_at = timezone.now()
+        elif self.progress < 100:
+            self.completed_at = None
         self.full_clean()
-
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | {"progress", "completed_at", "updated_at"}
         super().save(*args, **kwargs)

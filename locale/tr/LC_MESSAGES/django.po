@@ -1,0 +1,664 @@
+# Turkish translations for AmICooked.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the AmICooked project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: AmICooked 2.0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-28 18:41+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: tr\n"
+"Language-Team: tr <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Dashboard"
+msgstr "Kontrol Paneli"
+
+msgid "My Courses"
+msgstr "Derslerim"
+
+msgid "Exams"
+msgstr "Sınavlar"
+
+msgid "Study Planner"
+msgstr "Çalışma Planı"
+
+msgid "Achievements"
+msgstr "Rozetler"
+
+msgid "Logout"
+msgstr "Çıkış Yap"
+
+msgid "Login"
+msgstr "Giriş Yap"
+
+msgid "Register"
+msgstr "Kayıt Ol"
+
+msgid "Save"
+msgstr "Kaydet"
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "Delete"
+msgstr "Sil"
+
+msgid "Confirm delete"
+msgstr "Silmeyi onayla"
+
+msgid "Edit"
+msgstr "Düzenle"
+
+msgid "Add Course"
+msgstr "Ders Ekle"
+
+msgid "Add Exam"
+msgstr "Sınav Ekle"
+
+msgid "Edit Exam"
+msgstr "Sınavı Düzenle"
+
+msgid "Add Lecture"
+msgstr "Ders Notu Ekle"
+
+msgid "Edit Lecture"
+msgstr "Ders Notunu Düzenle"
+
+msgid "Edit Course"
+msgstr "Dersi Düzenle"
+
+msgid "Delete Course"
+msgstr "Dersi Sil"
+
+msgid "Delete Lecture"
+msgstr "Ders Notunu Sil"
+
+msgid "View analysis"
+msgstr "Analizi Gör"
+
+msgid "Analysis"
+msgstr "Analiz"
+
+msgid "History"
+msgstr "Geçmiş"
+
+msgid "No saved analyses."
+msgstr "Henüz kayıtlı analiz yok."
+
+msgid "No exams yet."
+msgstr "Henüz sınav eklenmedi."
+
+msgid "Cooked Score"
+msgstr "Risk Puanı"
+
+msgid "COOKED METER"
+msgstr "RİSK GÖSTERGESİ"
+
+msgid "Risk Breakdown"
+msgstr "Risk Dökümü"
+
+msgid "Recovery Plan"
+msgstr "Kurtarma Planı"
+
+msgid "TIME UNTIL DISASTER"
+msgstr "FELAKETE KALAN SÜRE"
+
+msgid "SURVIVAL PROGRESS"
+msgstr "HAYATTA KALMA İLERLEMESİ"
+
+msgid "ACADEMIC SURVIVAL / DASHBOARD"
+msgstr "AKADEMİK HAYATTA KALMA / KONTROL PANELİ"
+
+msgid "Your academic comeback starts here."
+msgstr "Akademik geri dönüşün burada başlıyor."
+
+msgid "Welcome back"
+msgstr "Tekrar hoş geldin"
+
+msgid "Welcome Back!"
+msgstr "Tekrar Hoş Geldin!"
+
+msgid "Ready for your academic comeback?"
+msgstr "Akademik geri dönüşüne hazır mısın?"
+
+msgid "Don't have an account?"
+msgstr "Hesabın yok mu?"
+
+msgid "Forgot Password?"
+msgstr "Parolanı mı unuttun?"
+
+msgid "Forgot Your Password?"
+msgstr "Parolanı mı unuttun?"
+
+msgid "Enter your email address to reset your password."
+msgstr "Parolanı sıfırlamak için e-posta adresini gir."
+
+msgid "Reset Password"
+msgstr "Parolayı Sıfırla"
+
+msgid "Back to Login"
+msgstr "Girişe Dön"
+
+msgid "Check Your Email"
+msgstr "E-postanı Kontrol Et"
+
+msgid "If an account exists with this email address, a password reset link will be sent."
+msgstr "Bu e-posta adresine ait bir hesap varsa parola sıfırlama bağlantısı gönderilecektir."
+
+msgid "Create a New Password"
+msgstr "Yeni Parola Oluştur"
+
+msgid "Save Password"
+msgstr "Parolayı Kaydet"
+
+msgid "Invalid Reset Link"
+msgstr "Geçersiz Sıfırlama Bağlantısı"
+
+msgid "This password reset link is invalid or expired."
+msgstr "Bu parola sıfırlama bağlantısı geçersiz veya süresi dolmuş."
+
+msgid "Request a New Link"
+msgstr "Yeni Bağlantı İste"
+
+msgid "Password Changed!"
+msgstr "Parola Değiştirildi!"
+
+msgid "Your password has been successfully changed."
+msgstr "Parolan başarıyla değiştirildi."
+
+msgid "You will be redirected to the login page."
+msgstr "Giriş sayfasına yönlendirileceksin."
+
+msgid "Login Now"
+msgstr "Şimdi Giriş Yap"
+
+msgid "Create Your Account"
+msgstr "Hesabını Oluştur"
+
+msgid "Create Account"
+msgstr "Hesap Oluştur"
+
+msgid "THE ACADEMIC SURVIVAL KIT"
+msgstr "AKADEMİK HAYATTA KALMA KİTİ"
+
+msgid "Are you"
+msgstr "Sen ne kadar"
+
+msgid "cooked?"
+msgstr "yanmışsın?"
+
+msgid "01 / Plan"
+msgstr "01 / Planla"
+
+msgid "02 / Survive"
+msgstr "02 / Hayatta Kal"
+
+msgid "03 / Comeback"
+msgstr "03 / Geri Dön"
+
+msgid "Plan your studies, track your progress and survive your exams."
+msgstr "Derslerini planla, ilerlemeni takip et ve sınavlarının üstesinden gel."
+
+msgid "Build a study plan around your real life."
+msgstr "Gerçek hayatına uygun çalışma planını oluştur."
+
+msgid "See your exam preparation risk."
+msgstr "Sınava hazırlık riskini gör."
+
+msgid "Track progress and earn badges."
+msgstr "İlerlemeni takip et ve rozetler kazan."
+
+msgid "No current score. Add notes or choose a future exam."
+msgstr "Güncel puan yok. Not ekle veya gelecek bir sınav seç."
+
+msgid "This is a study risk indicator, not a grade prediction."
+msgstr "Bu bir hazırlık riski göstergesidir, sınav notu tahmini değildir."
+
+msgid "Incomplete work"
+msgstr "Tamamlanmamış iş"
+
+msgid "Time pressure"
+msgstr "Zaman baskısı"
+
+msgid "Competition for study capacity"
+msgstr "Derslerin ortak kapasiteyi paylaşması"
+
+msgid "Competition"
+msgstr "Kapasite paylaşımı"
+
+msgid "days"
+msgstr "gün"
+
+msgid "Unscheduled work (lecture percentage points)"
+msgstr "Planlanamayan iş (lecture yüzde puanı)"
+
+msgid "Add lecture notes for a meaningful analysis."
+msgstr "Anlamlı bir analiz için ders notu ekle."
+
+msgid "Unscheduled work"
+msgstr "Planlanamayan iş"
+
+msgid "Update your shared plan or compare alternative study capacity."
+msgstr "Ortak planını güncelle veya alternatif çalışma kapasitesini karşılaştır."
+
+msgid "Generate / update plan"
+msgstr "Plan Oluştur / Güncelle"
+
+msgid "Save analysis"
+msgstr "Analizi Kaydet"
+
+msgid "You're Chilling"
+msgstr "Gayet Rahat"
+
+msgid "Lightly Toasted"
+msgstr "Hafif Kızarmışsın"
+
+msgid "It's Getting Hot"
+msgstr "Ortalık Isınıyor"
+
+msgid "Deep Fried"
+msgstr "Fena Kavrulmuşsun"
+
+msgid "Academic Disaster"
+msgstr "Akademik Felaket"
+
+msgid ""
+"Compare an alternative plan without changing your real plan. Changes apply to the next 14 days "
+"only."
+msgstr ""
+"Gerçek planını değiştirmeden alternatif bir planı karşılaştır. Değişiklikler yalnızca önümüzdeki "
+"14 güne uygulanır."
+
+msgid "Leave weekday fields blank to keep the usual limits. A zero makes that day a day off."
+msgstr "Normal sınırları korumak için hafta günü alanlarını boş bırak. Sıfır, o günü dinlenme günü yapar."
+
+msgid "Compare"
+msgstr "Karşılaştır"
+
+msgid "Apply for next 14 days"
+msgstr "Önümüzdeki 14 Güne Uygula"
+
+msgid "Comparison"
+msgstr "Karşılaştırma"
+
+msgid "Unscheduled lecture equivalents"
+msgstr "Planlanamayan ders notu eşdeğeri"
+
+msgid "Exam"
+msgstr "Sınav"
+
+msgid "Current risk"
+msgstr "Mevcut risk"
+
+msgid "Alternative risk"
+msgstr "Alternatif risk"
+
+msgid "Effect on courses: next 14 days"
+msgstr "Derslere etkisi: önümüzdeki 14 gün"
+
+msgid "Course"
+msgstr "Ders"
+
+msgid "Current"
+msgstr "Mevcut"
+
+msgid "Alternative"
+msgstr "Alternatif"
+
+msgid "Compare this past plan"
+msgstr "Bu geçmiş planı karşılaştır"
+
+msgid "This comparison uses saved inputs. It does not change your current plan."
+msgstr "Bu karşılaştırma kayıtlı girdileri kullanır. Mevcut planını değiştirmez."
+
+msgid "Planned lecture equivalents"
+msgstr "Planlanan ders notu eşdeğeri"
+
+msgid "Know what is coming next."
+msgstr "Yaklaşan sınavlarını takip et."
+
+msgid "Earned"
+msgstr "Kazanıldı"
+
+msgid "Not earned yet"
+msgstr "Henüz kazanılmadı"
+
+msgid "day study streak"
+msgstr "günlük çalışma serisi"
+
+msgid "Today: planned / actual lecture equivalents"
+msgstr "Bugün: planlanan / gerçekleşen not eşdeğeri"
+
+msgid "Logged estimated / actual minutes"
+msgstr "Kayıtlı tahmini / gerçek dakika"
+
+msgid "No matched time records yet."
+msgstr "Henüz karşılaştırılabilir süre kaydı yok."
+
+msgid "Recent study days"
+msgstr "Son çalışma günleri"
+
+msgid "Date"
+msgstr "Tarih"
+
+msgid "Planned"
+msgstr "Planlanan"
+
+msgid "Actual"
+msgstr "Gerçekleşen"
+
+msgid "Average actual lecture equivalents per study day"
+msgstr "Çalışma günü başına ortalama gerçekleşen not eşdeğeri"
+
+msgid "Use this as a guide when setting your limits."
+msgstr "Çalışma sınırlarını belirlerken bunu rehber olarak kullan."
+
+msgid "Set capacity"
+msgstr "Kapasiteyi Belirle"
+
+msgid "At least three past study days are needed for a suggestion."
+msgstr "Öneri için en az üç geçmiş çalışma günü gerekir."
+
+msgid "Log actual study time"
+msgstr "Gerçek Çalışma Süresini Gir"
+
+msgid "No sessions yet."
+msgstr "Henüz çalışma kaydı yok."
+
+msgid "Save Course"
+msgstr "Dersi Kaydet"
+
+msgid "Save Lecture"
+msgstr "Notu Kaydet"
+
+msgid "Back to My Courses"
+msgstr "Derslerime Dön"
+
+msgid "Completed!"
+msgstr "Tamamlandı!"
+
+msgid "Edit / Update Progress"
+msgstr "Düzenle / İlerlemeyi Güncelle"
+
+msgid "No lecture notes yet. Add your first lecture!"
+msgstr "Henüz ders notu yok. İlk notunu ekle!"
+
+msgid "Manage your courses and study progress."
+msgstr "Derslerini ve çalışma ilerlemeni yönet."
+
+msgid "You have no courses yet. Add your first course!"
+msgstr "Henüz dersin yok. İlk dersini ekle!"
+
+msgid "All lecture notes in this course will also be deleted."
+msgstr "Bu derse ait tüm ders notları da silinecektir."
+
+msgid "Are you sure you want to delete"
+msgstr "Silmek istediğine emin misin:"
+
+msgid "Pages"
+msgstr "Sayfa"
+
+msgid "Estimated time"
+msgstr "Tahmini süre"
+
+msgid "minutes"
+msgstr "dakika"
+
+msgid "Progress"
+msgstr "İlerleme"
+
+msgid "Lectures"
+msgstr "Ders notları"
+
+msgid "Plan history"
+msgstr "Plan Geçmişi"
+
+msgid "Study capacity"
+msgstr "Çalışma Kapasitesi"
+
+msgid "Weekly routine"
+msgstr "Haftalık Düzen"
+
+msgid "Number of lectures per day. Zero means a day off."
+msgstr "Günlük bitirilebilecek ders notu sayısı. Sıfır, dinlenme günü demektir."
+
+msgid "Special dates"
+msgstr "Özel Tarihler"
+
+msgid "Remove"
+msgstr "Kaldır"
+
+msgid "Your next 7 days"
+msgstr "Önümüzdeki 7 gün"
+
+msgid "Set your capacity and generate a plan after adding lectures."
+msgstr "Ders notlarını ekledikten sonra kapasiteni belirle ve bir plan oluştur."
+
+msgid "Capacity"
+msgstr "Kapasite"
+
+msgid "Target progress"
+msgstr "Hedef ilerleme"
+
+msgid "Work"
+msgstr "İş yükü"
+
+msgid "Time estimate unknown"
+msgstr "Süre tahmini bilinmiyor"
+
+msgid "Completed"
+msgstr "Tamamlandı"
+
+msgid "Complete"
+msgstr "Tamamla"
+
+msgid "Upcoming"
+msgstr "Yaklaşan"
+
+msgid "Off day — enjoy your break."
+msgstr "Dinlenme günü — molanın tadını çıkar."
+
+msgid "No tasks planned."
+msgstr "Planlanmış görev yok."
+
+msgid "Lectures completed"
+msgstr "Tamamlanan ders notları"
+
+msgid "Today’s focus"
+msgstr "Bugünün odağı"
+
+msgid "No tasks today."
+msgstr "Bugün görev yok."
+
+msgid "Upcoming exams"
+msgstr "Yaklaşan sınavlar"
+
+msgid "Monday"
+msgstr "Pazartesi"
+
+msgid "Tuesday"
+msgstr "Salı"
+
+msgid "Wednesday"
+msgstr "Çarşamba"
+
+msgid "Thursday"
+msgstr "Perşembe"
+
+msgid "Friday"
+msgstr "Cuma"
+
+msgid "Saturday"
+msgstr "Cumartesi"
+
+msgid "Sunday"
+msgstr "Pazar"
+
+msgid "Optional minutes"
+msgstr "Dakika (isteğe bağlı)"
+
+msgid "Lecture capacity"
+msgstr "Ders notu kapasitesi"
+
+msgid "Choose today or a future date."
+msgstr "Bugünü veya gelecek bir tarihi seç."
+
+msgid "Choose a future date."
+msgstr "Gelecek bir tarih seç."
+
+msgid "Choose notes from this course only."
+msgstr "Yalnızca bu derse ait notları seç."
+
+msgid "Leave empty to include all notes in the selected course."
+msgstr "Seçilen dersteki tüm notları dahil etmek için boş bırak."
+
+msgid "Change in daily lecture capacity"
+msgstr "Günlük ders notu kapasitesi değişimi"
+
+msgid "Preferred course"
+msgstr "Öncelikli ders"
+
+msgid "Try a special date"
+msgstr "Özel bir tarih dene"
+
+msgid "Capacity on special date (0 = day off)"
+msgstr "Özel tarih kapasitesi (0 = dinlenme)"
+
+msgid "Enter both special date and capacity."
+msgstr "Özel tarihi ve kapasiteyi birlikte gir."
+
+msgid "Choose a date within the next 14 days."
+msgstr "Önümüzdeki 14 gün içinde bir tarih seç."
+
+msgid "The inputs changed. Review the new comparison before applying."
+msgstr "Girdiler değişti. Uygulamadan önce yeni karşılaştırmayı incele."
+
+msgid "This task is no longer available. Update your plan."
+msgstr "Bu görev artık kullanılamıyor. Planını güncelle."
+
+msgid "First Step"
+msgstr "İlk Adım"
+
+msgid "Slide Slayer"
+msgstr "Slayt Avcısı"
+
+msgid "Academic Comeback"
+msgstr "Akademik Geri Dönüş"
+
+msgid "Unstoppable"
+msgstr "Durdurulamaz"
+
+msgid "Academic Survivor"
+msgstr "Akademik Kurtulan"
+
+msgid "Last-Minute Legend"
+msgstr "Son Dakika Efsanesi"
+
+msgid "Complete your first lecture."
+msgstr "İlk ders notunu tamamla."
+
+msgid "Complete 10 distinct lectures."
+msgstr "10 farklı ders notunu tamamla."
+
+msgid "Lower the saved risk of one exam by 20 points."
+msgstr "Bir sınavın kayıtlı riskini 20 puan düşür."
+
+msgid "Meet your goal on 7 study days in a row."
+msgstr "Arka arkaya 7 çalışma gününde hedefine ulaş."
+
+msgid "Complete all notes for an exam before it starts."
+msgstr "Bir sınavın tüm notlarını sınav başlamadan tamamla."
+
+msgid "Meet your study goal the day before an exam."
+msgstr "Sınavdan önceki gün çalışma hedefine ulaş."
+
+msgid "Course Name"
+msgstr "Ders Adı"
+
+msgid "Description (Optional)"
+msgstr "Açıklama (isteğe bağlı)"
+
+msgid "Lecture Name"
+msgstr "Ders Notu Adı"
+
+msgid "Total Pages (Optional)"
+msgstr "Toplam Sayfa (isteğe bağlı)"
+
+msgid "Completed Pages"
+msgstr "Tamamlanan Sayfa"
+
+msgid "Estimated Minutes (Optional)"
+msgstr "Tahmini Dakika (isteğe bağlı)"
+
+msgid "Progress (%)"
+msgstr "İlerleme (%)"
+
+msgid "Completed pages cannot exceed total pages."
+msgstr "Tamamlanan sayfa toplam sayfayı aşamaz."
+
+msgid "Enter the total page count first."
+msgstr "Önce toplam sayfa sayısını gir."
+
+msgid "This email address is already in use."
+msgstr "Bu e-posta adresi zaten kullanılıyor."
+
+msgid "Title"
+msgstr "Başlık"
+
+msgid "Exam date and time"
+msgstr "Sınav tarihi ve saati"
+
+msgid "Selected notes"
+msgstr "Seçilen notlar"
+
+msgid "Preferred language"
+msgstr "Tercih edilen dil"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Actual minutes"
+msgstr "Gerçek dakika"
+
+msgid "Hello"
+msgstr "Merhaba"
+
+msgid "Password reset for AmICooked"
+msgstr "AmICooked parola sıfırlama"
+
+msgid "A password reset was requested for your AmICooked account."
+msgstr "AmICooked hesabın için parola sıfırlama talebi oluşturuldu."
+
+msgid "Use the link below to create a new password:"
+msgstr "Yeni parola oluşturmak için aşağıdaki bağlantıyı kullan:"
+
+msgid "If you did not request this change, you can ignore this email."
+msgstr "Bu değişikliği sen istemediysen bu e-postayı yok sayabilirsin."
+
+msgid "Am I Cooked?"
+msgstr "Ne Kadar Riskteyim?"
+
+msgid "What If?"
+msgstr "Ya Şöyle Olsaydı?"
+
+msgid "Reality Check"
+msgstr "Gerçeklik Kontrolü"
+
+msgid "No time estimate available."
+msgstr "Süre tahmini yok."
+
+msgid "Review and practice"
+msgstr "Tekrar ve pratik"
+
+msgid "Time data is incomplete; time fit cannot be fully checked."
+msgstr "Süre bilgileri eksik; zaman sınırına uyum tamamen doğrulanamıyor."
+

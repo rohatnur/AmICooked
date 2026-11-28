@@ -5,6 +5,8 @@ from . import views
 app_name = 'accounts'
 
 urlpatterns = [
+    path('profile/', views.profile, name='profile'),
+    path('language/', views.language, name='language'),
     path('register/', views.register, name='register'),
 
     path('login/', auth_views.LoginView.as_view(

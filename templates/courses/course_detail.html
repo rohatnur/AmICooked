@@ -1,20 +1,16 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load i18n %}
 
 {% block title %}{{ course.name }} | AmICooked{% endblock %}
 
 {% block content %}
 
-<a href="{% url 'courses:course_list' %}">
-    Back to My Courses
-</a>
+<a href="{% url 'courses:course_list' %}">{% trans "Back to My Courses" %}</a>
 
 <h1>{{ course.name }}</h1>
 
 <p>{{ course.description }}</p>
 
-<a href="{% url 'courses:lecture_create' course.pk %}">
-    + Add Lecture
-</a>
+<a href="{% url 'courses:lecture_create' course.pk %}">+ {% trans "Add Lecture" %}</a>
 
 <div class="lecture-grid">
 
@@ -26,38 +22,34 @@
 
             {% if lecture.page_count %}
                 <p>
-                    Pages: {{ lecture.completed_pages }}/{{ lecture.page_count }}
+                    {% trans "Pages" %}: {{ lecture.completed_pages }}/{{ lecture.page_count }}
                 </p>
             {% endif %}
 
             {% if lecture.estimated_minutes %}
                 <p>
-                    Estimated time: {{ lecture.estimated_minutes }} minutes
+                    {% trans "Estimated time" %}: {{ lecture.estimated_minutes }} {% trans "minutes" %}
                 </p>
             {% endif %}
 
-            <p>Progress: {{ lecture.progress }}%</p>
+            <p>{% trans "Progress" %}: {{ lecture.progress }}%</p>
 
             <progress value="{{ lecture.progress }}" max="100">
             </progress>
 
             {% if lecture.progress == 100 %}
-                <p>Completed!</p>
+                <p>{% trans "Completed!" %}</p>
             {% endif %}
 
-            <a href="{% url 'courses:lecture_update' lecture.pk %}">
-                Edit / Update Progress
-            </a>
+            <a href="{% url 'courses:lecture_update' lecture.pk %}">{% trans "Edit / Update Progress" %}</a>
 
-            <a href="{% url 'courses:lecture_delete' lecture.pk %}">
-                Delete
-            </a>
+            <a href="{% url 'courses:lecture_delete' lecture.pk %}">{% trans "Delete" %}</a>
 
         </article>
 
     {% empty %}
 
-        <p>No lecture notes yet. Add your first lecture!</p>
+        <p>{% trans "No lecture notes yet. Add your first lecture!" %}</p>
 
     {% endfor %}
 

@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load i18n %}
 {% load static %}
 
 {% block title %}{{ title }} | AmICooked{% endblock %}
@@ -29,13 +29,11 @@
 
         {% endfor %}
 
-        <button type="submit">Save Lecture</button>
+        <button type="submit">{% trans "Save Lecture" %}</button>
 
     </form>
 
-    <a href="{% url 'courses:course_detail' course.pk %}">
-        Cancel
-    </a>
+    <a href="{% url 'courses:course_detail' course.pk %}">{% trans "Cancel" %}</a>
 
 </section>
 

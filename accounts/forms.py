@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as _
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
@@ -20,7 +21,7 @@ class RegisterForm(UserCreationForm):
 
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError(
-                "This email address is already in use."
+                _("This email address is already in use.")
             )
 
         return email

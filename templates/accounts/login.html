@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load i18n %}
 
 {% block title %}Login | AmICooked{% endblock %}
 
@@ -6,30 +6,25 @@
 
 <section class="auth-card">
 
-    <h1>Welcome Back!</h1>
+    <h1>{% trans "Welcome Back!" %}</h1>
 
-    <p>Ready for your academic comeback?</p>
+    <p>{% trans "Ready for your academic comeback?" %}</p>
 
     <form method="POST">
 
         {% csrf_token %}
 
         {{ form.as_p }}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
 
-        <button type="submit">Login</button>
+        <button type="submit">{% trans "Login" %}</button>
 
     </form>
 
-    <p>
-        Don't have an account?
-        <a href="{% url 'accounts:register' %}">
-            Register
-        </a>
+    <p>{% trans "Don't have an account?" %} <a href="{% url 'accounts:register' %}">{% trans "Register" %}</a>
     </p>
     <p>
-        <a href="{% url 'accounts:password_reset' %}">
-            Forgot Password?
-        </a>
+        <a href="{% url 'accounts:password_reset' %}">{% trans "Forgot Password?" %}</a>
     </p>
     
 </section>

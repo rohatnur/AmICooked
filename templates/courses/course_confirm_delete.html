@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load i18n %}
 
 {% block title %}Delete Course | AmICooked{% endblock %}
 
@@ -6,29 +6,24 @@
 
 <section class="form-card">
 
-    <h1>Delete Course</h1>
+    <h1>{% trans "Delete Course" %}</h1>
 
     <p>
-        Are you sure you want to delete
+        {% trans "Are you sure you want to delete" %}
         "{{ course.name }}"?
     </p>
 
-    <p>
-        All lecture notes in this course
-        will also be deleted.
-    </p>
+    <p>{% trans "All lecture notes in this course will also be deleted." %}</p>
 
     <form method="POST">
 
         {% csrf_token %}
 
-        <button type="submit">Delete Course</button>
+        <button type="submit">{% trans "Delete Course" %}</button>
 
     </form>
 
-    <a href="{% url 'courses:course_list' %}">
-        Cancel
-    </a>
+    <a href="{% url 'courses:course_list' %}">{% trans "Cancel" %}</a>
 
 </section>
 

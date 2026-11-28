@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% load i18n %}{% block content %}<section class="form-card"><h1>{% trans 'Delete' %}</h1><p>{{ object }}</p><form method="post">{% csrf_token %}<button>{% trans 'Confirm delete' %}</button></form><a href="{% url back %}">{% trans 'Cancel' %}</a></section>{% endblock %}

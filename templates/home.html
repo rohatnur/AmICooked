@@ -1,18 +1,1 @@
-{% extends 'base.html' %}
-
-{% block title %}AmICooked | Home{% endblock %}
-
-{% block content %}
-
-<section class="hero">
-    <h1>Are You Cooked?</h1>
-
-    <p>
-        Plan your studies, track your progress
-        and survive your exams.
-    </p>
-
-    <p>Your academic comeback starts here.</p>
-</section>
-
-{% endblock %}
+{% extends 'base.html' %}{% load i18n %}{% block content %}<section class="hero"><small>{% trans "THE ACADEMIC SURVIVAL KIT" %}</small><h1>{% trans "Are you" %} <span>{% trans "cooked?" %}</span></h1><p>{% trans 'Plan your studies, track your progress and survive your exams.' %}</p><div class="actions"><a class="btn" href="{% url 'accounts:register' %}">{% trans 'Create Account' %}</a><a href="{% url 'accounts:login' %}">{% trans 'Login' %}</a></div></section><div class="metrics"><article class="panel"><h2>{% trans "01 / Plan" %}</h2><p>{% trans 'Build a study plan around your real life.' %}</p></article><article class="panel"><h2>{% trans "02 / Survive" %}</h2><p>{% trans 'See your exam preparation risk.' %}</p></article><article class="panel"><h2>{% trans "03 / Comeback" %}</h2><p>{% trans 'Track progress and earn badges.' %}</p></article></div>{% endblock %}

@@ -1,3 +1,76 @@
-from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render,redirect,get_object_or_404
+from django.db import transaction
+from django.contrib.auth import get_user_model
+from django.contrib import messages
+from django.core import signing
+from django.utils.translation import gettext as _
+from django.utils import timezone
+from datetime import timedelta,date
+from .forms import ScenarioForm,HistoricalForm
+from planner.services import preview,capacities,minute_limits,generate,inputs,horizon_for,remaining_today,active_priority
+from planner.models import DateOverride,StudyPlan
+from planner.engine import allocate
+from exams.models import Exam
+from analysis.services import evaluate
+from courses.models import Course
+import hashlib,json
 
-# Create your views here.
+def fingerprint(user,base,mins):
+    today=timezone.localdate()
+    data=[user.pk,today.isoformat(),inputs(user),[(base(today+timedelta(days=i)),mins(today+timedelta(days=i))) for i in range(horizon_for(user))],remaining_today(user,base),active_priority(user)]
+    from progress.models import StudySession
+    data.append(list(StudySession.objects.filter(user=user,date=today).values_list('pk','units','actual_minutes')))
+    data.append(list(Exam.objects.filter(course__user=user).values_list('pk','exam_datetime','course_id').order_by('pk')))
+    return hashlib.sha256(json.dumps(data,sort_keys=True,default=str).encode()).hexdigest()
+
+@login_required
+@transaction.atomic
+def index(request):
+    form=ScenarioForm(request.POST if request.method=='POST' else None,user=request.user)
+    rows=[]; comparison=None; course_rows=[]; token=''
+    if request.method=='POST' and form.is_valid():
+        get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        extra=form.cleaned_data['extra']; priority=form.cleaned_data['priority']; base=capacities(request.user); mins=minute_limits(request.user)
+        today=timezone.localdate(); special=form.cleaned_data['special_date']; special_cap=form.cleaned_data['special_capacity']
+        def capacity(day):
+            if not 0<=(day-today).days<14: return base(day)
+            if day==special: return special_cap
+            explicit=form.cleaned_data[f'day{day.weekday()}']
+            if explicit is not None: return explicit
+            return max(0,min(30,base(day)+extra)) if base(day)>0 else 0
+        p=priority.pk if priority else active_priority(request.user)
+        old,remaining=preview(request.user); new,new_remaining=preview(request.user,capacity,p)
+        comparison=(sum(remaining.values())/100,sum(new_remaining.values())/100)
+        for exam in Exam.objects.filter(course__user=request.user,exam_datetime__gt=timezone.now()): rows.append((exam,evaluate(exam,old),evaluate(exam,new,capacity)))
+        for course in Course.objects.filter(user=request.user):
+            ids=set(course.lecture_notes.values_list('pk',flat=True))
+            course_rows.append((course,sum(t['units'] for t in old if t['lecture_id'] in ids and t['date']<today+timedelta(days=14))/100,sum(t['units'] for t in new if t['lecture_id'] in ids and t['date']<today+timedelta(days=14))/100))
+        payload={'fingerprint':fingerprint(request.user,base,mins),'values':{k:str(v) for k,v in form.cleaned_data.items()},'user':request.user.pk}
+        token=signing.dumps(payload,salt='study-scenario')
+        if request.POST.get('action')=='apply':
+            try: valid=signing.loads(request.POST.get('preview_token',''),salt='study-scenario',max_age=3600)==payload
+            except signing.BadSignature: valid=False
+            if valid:
+                for i in range(14):
+                    day=today+timedelta(days=i)
+                    if capacity(day)!=base(day): DateOverride.objects.update_or_create(user=request.user,date=day,defaults={'capacity':capacity(day),'minutes':mins(day)})
+                generate(request.user,priority=p)
+                return redirect('planner:index')
+            messages.warning(request,_('The inputs changed. Review the new comparison before applying.'))
+    return render(request,'simulation/index.html',{'form':form,'rows':rows,'comparison':comparison,'course_rows':course_rows,'preview_token':token})
+
+@login_required
+def historical(request,pk):
+    plan=get_object_or_404(StudyPlan,pk=pk,user=request.user)
+    form=HistoricalForm(request.POST if request.method=='POST' else None)
+    snapshot=plan.snapshot; result=None
+    if request.method=='POST' and form.is_valid() and snapshot.get('days'):
+        dates=[date.fromisoformat(d['date']) for d in snapshot['days']]
+        notes=[dict(n,deadlines=[date.fromisoformat(d) for d in n['deadlines']]) for n in snapshot['notes']]
+        caps={date.fromisoformat(d['date']):d['capacity'] for d in snapshot['days']}
+        mins={date.fromisoformat(d['date']):d['minutes'] for d in snapshot['days']}
+        extra=form.cleaned_data['extra']; alt=lambda day:max(0,min(30,caps[day]+extra)) if caps[day]>0 else 0
+        old,r=allocate(notes,dates,lambda day:caps[day],lambda day:mins[day]); new,n=allocate(notes,dates,alt,lambda day:mins[day])
+        result=(sum(r.values())/100,sum(n.values())/100,sum(t['units'] for t in old)/100,sum(t['units'] for t in new)/100)
+    return render(request,'simulation/historical.html',{'form':form,'plan':plan,'result':result})

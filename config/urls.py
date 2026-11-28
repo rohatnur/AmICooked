@@ -21,5 +21,12 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('courses/', include('courses.urls')),
+    path('exams/', include('exams.urls')),
+    path('planner/', include('planner.urls')),
+    path('analysis/', include('analysis.urls')),
+    path('simulation/', include('simulation.urls')),
+    path('progress/', include('progress.urls')),
+    path('achievements/', include('achievements.urls')),
+    path('i18n/', include('django.conf.urls.i18n')),
     path('', include('dashboard.urls')),
 ]

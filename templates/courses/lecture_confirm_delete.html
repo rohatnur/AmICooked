@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load i18n %}
 
 {% block title %}Delete Lecture | AmICooked{% endblock %}
 
@@ -6,10 +6,10 @@
 
 <section class="form-card">
 
-    <h1>Delete Lecture</h1>
+    <h1>{% trans "Delete Lecture" %}</h1>
 
     <p>
-        Are you sure you want to delete
+        {% trans "Are you sure you want to delete" %}
         "{{ lecture.title }}"?
     </p>
 
@@ -17,13 +17,11 @@
 
         {% csrf_token %}
 
-        <button type="submit">Delete Lecture</button>
+        <button type="submit">{% trans "Delete Lecture" %}</button>
 
     </form>
 
-    <a href="{% url 'courses:course_detail' lecture.course.pk %}">
-        Cancel
-    </a>
+    <a href="{% url 'courses:course_detail' lecture.course.pk %}">{% trans "Cancel" %}</a>
 
 </section>
 
