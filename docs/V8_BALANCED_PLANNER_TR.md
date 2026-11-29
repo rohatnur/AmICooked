@@ -1,0 +1,9 @@
+# V8 — Dengeli planlama
+
+Canlı planlama kuralı 1.3: yaklaşan sınavların birleşik kalan iş yükü ve kalan kapasiteye göre bir çalışma payı hesaplanır. Normal çalışmanın sınav açığını artırıp artırmadığı ileriye dönük, en erken son tarih önce (EDF) tahminiyle kontrol edilir. Birden fazla sınavın ortak notu bir kere planlanır. Dinlenme günleri, not kapasitesi ve girilmiş dakika tahminleri dikkate alınır. Acil sınavlar manuel ders tercihinden önceliklidir. Normal dersler son çalışma gününe göre dönüşümlü seçilir; yarım notlar ve aynı ders gruplaması tercih edilir. Normal notlar sırf boşluğu doldurmak için gereksiz yere bölünmez. Gerektiğinde sınav notları veya süre sınırına sığmayan notlar bölünür.
+
+Bu bir deterministik sezgisel algoritmadır, tüm olası planların matematiksel optimumunu garanti etmez. Süre tahmini girilmemiş notların gerçek dakika maliyeti doğrulanamaz. Var olan 366 günlük üst sınır, 7 günlük görünüm ve 14 günlük What If? uygulama süresi korunmuştur. Risk formülü değişmedi; analiz, kurtarma ve simülasyon aynı canlı planlama motorunu kullanır. Eski 1.0/1.1/1.2 planları kendi kuralıyla tekrar hesaplanabilir. Mevcut aktif plan ilk açılışta 1.3 kuralıyla yenilenir.
+
+Sayfalı görevlerin aralığı plan anındaki tamamlanan sayfa ve hedef ilerleme üzerinden, tamamlama işlemiyle aynı yuvarlama kullanılarak gösterilir. Yüzdeyle takip edilen notlarda yüzde talimatı kalır. Eski kayıtlarda kesin sayfa aralığı bulunmuyorsa yüzde kullanılabilir. Veritabanı modeli ve migration değişmedi.
+
+Doğrulama: 25 eski saf Python testi kendi sürümlerini koruyarak, 15 yeni saf Python testi 1.3 kuralıyla geçti. 5 yeni Django entegrasyon testi eklendi, toplam beklenen test sayısı 111. Django mevcut ortamda kurulu olmadığı için tam Django testleri çalıştırılamadı. Yerel doğrulama: `python manage.py check`, `python manage.py makemigrations --check --dry-run`, `python manage.py test`.

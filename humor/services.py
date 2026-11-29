@@ -1,38 +1,81 @@
 from hashlib import sha256
 import json
-# Bilingual parts are deliberately interchangeable; no external API is called.
-OPEN=[('The slides are watching.','Slaytlar seni izliyor.'),('Academic weather report:','Akademik hava durumu:'),('Your study arc continues.','Akademik maceran devam ediyor.'),('Plot twist incoming.','Beklenmedik gelişme geliyor.'),('The syllabus has entered the chat.','Müfredat sohbete katıldı.'),('Breaking news from the library.','Kütüphaneden son dakika haberi.'),('The academic kitchen is open.','Akademik mutfak açıldı.'),('A message from the lecture notes:','Ders notlarından bir mesaj:'),('Semester status update:','Dönem durum güncellemesi:'),('The calendar is giving a speech.','Takvim bir konuşma yapıyor.'),('Welcome to the study multiverse.','Çalışma evrenine hoş geldin.'),('A tiny academic emergency broadcast.','Minik bir akademik acil durum yayını.'),('The notebook council has spoken.','Defter konseyi konuştu.'),('The next chapter is loading.','Sıradaki bölüm yükleniyor.'),('Your academic control tower is online.','Akademik kontrol kulen çevrimiçi.')]
-LOW=[('The comeback is looking good.','Geri dönüş güzel görünüyor.'),('Your notes can finally relax.','Notların sonunda rahatlayabilir.'),('The academic kitchen is calm.','Şimdilik akademik itfaiyeye gerek yok.'),('The calendar has stopped sweating.','Takvim terlemeyi bıraktı.'),('The lecture notes are cautiously celebrating.','Ders notları temkinli bir kutlama yapıyor.'),('The final boss is not so scary today.','Bölüm sonu canavarı bugün o kadar korkutucu değil.'),('Your study plan has main-character energy.','Çalışma planında başrol enerjisi var.'),('The syllabus has lowered its eyebrow.','Müfredat kaşını indirdi.'),('The academic toaster is on a gentle setting.','Akademik tost makinesi düşük ayarda.'),('The deadline has agreed to a ceasefire.','Takvimle aranızdaki diplomatik kriz şimdilik çözüldü.'),('The lecture files are no longer forming a rebellion.','Ders dosyaları artık isyan hazırlığında değil.'),('The rescue team can take a coffee break.','Kurtarma ekibi kahve molası verebilir.')]
-MID=[('The academic toaster is warming up.','Akademik tost makinesi ısınıyor.'),('The notes are requesting a meeting.','Slaytların aralarında kriz toplantısı yapıyor.'),('The plot needs a study montage.','Hikâyenin çalışma montajına ihtiyacı var.'),('The calendar is raising one eyebrow.','Takvim bir kaşını kaldırdı.'),('The deadline has entered the lobby.','Son tarih lobiye girdi.'),('The syllabus is tapping its imaginary watch.','Müfredat hayali saatine vuruyor.'),('Your academic ship needs a course correction.','Akademik geminin rota düzeltmesine ihtiyacı var.'),('The lecture pile is developing a personality.','Ders notu yığını kişilik geliştirmeye başladı.'),('The rescue plan has been summoned.','Kurtarma planı göreve çağrıldı.'),('The academic weather is partly toasted.','Akademik hava parçalı kızarmış.'),('The textbook is waiting for its season finale.','Ders kitabı sezon finalini bekliyor.'),('The notes are practicing their dramatic entrance.','Slaytların sezon finaline hazırlanıyor, sen de yetişebilirsin.')]
-HIGH=[('The syllabus is sending smoke signals.','Slaytlar dumanla yardım çağırmaya başladı.'),('The academic kitchen needs a rescue team.','Akademik mutfağa kurtarma ekibi lazım.'),('Your notes have formed a crisis committee.','Notların kriz komitesi kurdu.'),('The deadline is the final boss.','Son tarih bölüm sonu canavarı.'),('The lecture pile is auditioning for a disaster movie.','Not yığını felaket filmine seçmelere gidiyor.'),('The calendar has activated emergency mode.','Takvim acil durum modunu açtı.'),('The academic toaster has become a volcano.','Akademik tost makinesi volkana dönüştü.'),('The notes are holding a press conference.','Notlar basın toplantısı düzenliyor.'),('The syllabus is wearing a firefighter helmet.','Müfredat itfaiyeci kaskı taktı.'),('The deadline has its own dramatic soundtrack.','Son tarihin kendi dramatik müziği var.'),('The academic rescue helicopter is imaginary but the plan is real.','Akademik kurtarma helikopteri hayali ama plan gerçek.'),('The lecture files have started a group project without you.','Ders dosyaları sensiz grup projesine başladı.'),('The academic oven is asking for supervision.','Akademik fırın gözetim istiyor.'),('The study timeline needs a plot twist.','Çalışma takviminin beklenmedik bir dönüşe ihtiyacı var.')]
-END=[('One lecture at a time.','Her seferinde bir not.'),('Follow the plan, not the panic.','Paniği değil planı takip et.'),('Small steps still count.','Küçük adımlar da sayılır.'),('Start with the next task.','Sıradaki görevle başla.'),('A short break is allowed.','Kısa bir mola serbest.'),('Focus on what fits today.','Bugün yapılabilecek işe odaklan.'),('Check your plan before making big promises.','Büyük sözler vermeden planına bak.'),('Your next move matters more than the drama.','Sıradaki hamlen dramadan daha önemli.'),('Do not sacrifice sleep for the plot.','Hikâye uğruna uykundan vazgeçme.'),('Update your progress after studying.','Çalıştıktan sonra ilerlemeni güncelle.'),('Try a What If? scenario if time is tight.','Zaman darsa alternatif bir plan dene.'),('Keep the comeback realistic.','Kendine yetişebileceğin bir hedef koy.')]
+from .messages import LOW, MID, HIGH, DONE, PART, ZERO, OFF, EXTRA, BETTER, WORSE, SAME
 
-def joke(score,key,language='en'):
-    i=int(str(language).startswith('tr')); pool=LOW if score<=30 else MID if score<=60 else HIGH
-    return ' '.join([pool[(key//len(OPEN))%len(pool)][i],END[(key//(len(OPEN)*len(pool)))%len(END)][i]]) if i else ' '.join([OPEN[key%len(OPEN)][i],pool[(key//len(OPEN))%len(pool)][i],END[(key//(len(OPEN)*len(pool)))%len(END)][i]])
-def stable_key(*values): return int(sha256(str(values).encode()).hexdigest()[:7],16)
+# Version the cache so old saved exam jokes do not hide the new bank.
+VERSION = 'humor-v13-tr2'
 
-def message_for(user,exam,result,language='en'):
+def stable_key(*values):
+    return int(sha256(str(values).encode()).hexdigest()[:7], 16)
+
+def lang(language):
+    return 'tr' if str(language).startswith('tr') else 'en'
+
+def pick(pool, key, language):
+    entries = pool[lang(language)]
+    return entries[key % len(entries)]
+
+# Short, independently authored follow-ups keep risk messages varied.
+FOLLOW = {
+    'tr': ('', ' Sıradaki görevle başla.', ' Planı kontrol et.', ' Küçük adımlar da sayılır.', ' Uykuyu ihmal etme.'),
+    'en': ('', ' Start with the next task.', ' Check the plan.', ' Small steps count.', ' Protect your sleep.'),
+}
+
+def joke(score, key, language='en'):
+    language = lang(language)
+    pool = LOW if score <= 30 else MID if score <= 60 else HIGH
+    return pick(pool, key, language) + FOLLOW[language][(key // len(pool[language])) % len(FOLLOW[language])]
+
+def message_for(user, exam, result, language='en'):
     from .models import HumorMessage
-    language='tr' if str(language).startswith('tr') else 'en'
-    key=sha256(json.dumps(["humor-v2",exam.pk,result],sort_keys=True).encode()).hexdigest()
-    existing=HumorMessage.objects.filter(user=user,context_key=key,language=language).first()
-    if existing: return existing.text
-    recent=set(HumorMessage.objects.filter(user=user,language=language).order_by('-created_at').values_list('text',flat=True)[:20])
-    seed=stable_key(user.pk,exam.pk,key)
-    for offset in range(50):
-        text=joke(result['score'],seed+offset*37,language)
-        if not any(previous.endswith(text) for previous in recent): break
-    # Use actual computed work and date; never guess the student's habits.
-    context=(f"{exam.course.name}: {result['days']} gün, {result['remaining']/100:g} notluk çalışma kaldı." if language=='tr' else f"{exam.course.name}: {result['days']} days, {result['remaining']/100:g} notes worth of work left.")
-    obj,_=HumorMessage.objects.get_or_create(user=user,context_key=key,language=language,defaults={'text':context+' '+text})
+    language = lang(language)
+    key = sha256(json.dumps([VERSION, exam.pk, result], sort_keys=True).encode()).hexdigest()
+    existing = HumorMessage.objects.filter(user=user, context_key=key, language=language).first()
+    if existing:
+        return existing.text
+    recent = set(HumorMessage.objects.filter(user=user, language=language).order_by('-created_at').values_list('text', flat=True)[:20])
+    seed = stable_key(user.pk, exam.pk, key)
+    pool = LOW if result['score'] <= 30 else MID if result['score'] <= 60 else HIGH
+    for offset in range(len(pool[language])):
+        text = joke(result['score'], seed + offset, language)
+        base = pick(pool, seed + offset, language)
+        if not any(base in previous for previous in recent):
+            break
+    whole, fraction = divmod(result['remaining'], 100)
+    if language == 'tr':
+        work = (f"{whole} tam not ve bir notun %{fraction}'i" if whole and fraction else
+                f"bir notun %{fraction}'i" if fraction else f"{whole} not")
+        context = f"{exam.course.name}: {result['days']} gün kaldı. Kalan çalışma: {work}."
+    else:
+        context = f"{exam.course.name}: {result['days']} days, {result['remaining']/100:g} notes worth of work left."
+    obj, _ = HumorMessage.objects.get_or_create(user=user, context_key=key, language=language, defaults={'text': context + ' ' + text})
     return obj.text
 
-DAILY_DONE=[('The lecture notes are applauding in lowercase.','Ders notları küçük harflerle alkışlıyor.'),('Academic comeback unlocked. The syllabus is impressed.','Akademik geri dönüş açıldı. Müfredat etkilendi.'),('The study plan just did a victory lap.','Çalışma planı zafer turu attı.'),('The academic kitchen survived another shift.','Bugünkü akademik yangın söndürüldü.'),('Today’s goal has been defeated. Save the victory screen.','Bugünün hedefi yenildi. Zafer ekranını kaydet.'),('The calendar has officially stopped complaining.','Takvim resmen şikâyet etmeyi bıraktı.'),('The notebook council awards you imaginary confetti.','Defter konseyi sana hayali konfeti veriyor.'),('The lecture pile has lost a boss battle.','Not yığını bölüm sonu savaşını kaybetti.')]
-DAILY_PART=[('The progress bar is moving. That is the plot.','İlerleme çubuğu hareket ediyor. Hikâye bu.'),('The lecture notes are still on the guest list.','Ders notları hâlâ davetli listesinde.'),('The academic engine is warming up.','Akademik motor ısınıyor.'),('Even a small chapter is a chapter.','Az da olsa ilerledin; slaytların bunu inkâr edemez.'),('The study montage is not finished yet.','Çalışma montajı henüz bitmedi.'),('Your next task is the next scene.','Sıradaki görev sıradaki sahne.'),('The calendar is waiting for the next move.','Takvim sıradaki hamleyi bekliyor.'),('The comeback is still in production.','Geri dönüş hâlâ yapım aşamasında.')]
-DAILY_OFF=[('No goal is set for today. The academic kitchen is on standby.','Bugün için hedef yok. Akademik mutfak bekleme modunda.'),('No planned work today. The calendar has a quiet scene.','Bugün planlanmış iş yok. Takvimin sakin bir sahnesi var.'),('Today has no study target. Rest or set a plan when ready.','Bugünün çalışma hedefi yok. Dinlen veya hazır olduğunda plan yap.')]
+def progress_message(user, day, actual, goal, language='en'):
+    language = lang(language)
+    if not goal and not actual:
+        pool, prefix = OFF, ''
+    elif actual > (goal or 0):
+        pool = EXTRA
+        prefix = ('Hedefi aştın! ' if language == 'tr' else 'Goal exceeded! ') if goal else ('Hedef olmadan da çalıştın! ' if language == 'tr' else 'You studied without a target! ')
+    elif actual == goal:
+        pool, prefix = DONE, ''
+    elif actual == 0:
+        pool = ZERO
+        prefix = 'Slaytların seni özledi. ' if language == 'tr' else ''
+    else:
+        pool, prefix = PART, ''
+    return prefix + pick(pool, stable_key(user.pk, str(day), actual, goal), language)
 
-def daily_message(user,day,actual,goal,language='en'):
-    i=int(str(language).startswith('tr'))
-    pool=DAILY_OFF if goal==0 else DAILY_DONE if actual>=goal else DAILY_PART
-    return pool[stable_key(user.pk,str(day),actual,goal)%len(pool)][i]
+def daily_message(user, day, actual, goal, language='en'):
+    return progress_message(user, day, actual, goal, language)
+
+def scenario_message(rows, comparison, language):
+    deltas = [r['delta'] for r in rows if r['delta'] is not None]
+    if any(d > 0 for d in deltas) or comparison[1] > comparison[0]:
+        pool = WORSE
+    elif any(d < 0 for d in deltas) or comparison[1] < comparison[0]:
+        pool = BETTER
+    else:
+        pool = SAME
+    return pick(pool, stable_key(deltas, comparison), language)

@@ -133,3 +133,10 @@ class AccountsTests(TestCase):
         self.assertFalse(
             default_token_generator.check_token(self.user, token)
         )
+    def test_change_password(self):
+        self.client.force_login(self.user)
+        response=self.client.post(reverse('accounts:password_change'),{'old_password':'StudyTest!729','new_password1':'OrangeCloud!482','new_password2':'OrangeCloud!482'})
+        self.assertEqual(response.status_code,302)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('OrangeCloud!482'))
+        self.assertIn('_auth_user_id',self.client.session)

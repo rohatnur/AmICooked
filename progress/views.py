@@ -7,18 +7,44 @@ from .services import reality
 from planner.models import DailyGoal,StudyPlan
 from planner.services import generate,ensure_current
 from django.utils import timezone
+from django.db.models import Sum, Count
 @login_required
 def index(request):
     ensure_current(request.user)
     sessions=StudySession.objects.filter(user=request.user).order_by('-date','-pk')
-    actual=sum(s.units for s in sessions.filter(date=timezone.localdate()))/100
+    actual=(sessions.filter(date=timezone.localdate()).aggregate(total=Sum("units"))["total"] or 0)/100
     goal=DailyGoal.objects.filter(user=request.user,date=timezone.localdate()).first()
-    timed=[s for s in sessions if s.actual_minutes is not None and s.estimated_minutes is not None]
+    timed=sessions.filter(actual_minutes__isnull=False,estimated_minutes__isnull=False).aggregate(estimated=Sum("estimated_minutes"),minutes=Sum("actual_minutes"),count=Count("pk"))
     rows,suggestion=reality(request.user)
+    from datetime import timedelta
+    today=timezone.localdate()
+    goals=dict(DailyGoal.objects.filter(user=request.user,date__gte=today-timedelta(days=6),date__lte=today).values_list("date","units"))
+    totals={}
+    for s in sessions.filter(date__gte=today-timedelta(days=6),date__lte=today): totals[s.date]=totals.get(s.date,0)+s.units
+    chart=[]
+    for i in range(6,-1,-1):
+        day=today-timedelta(days=i); planned_units=goals.get(day); actual_units=totals.get(day,0)
+        chart.append(dict(date=day,planned=None if planned_units is None else planned_units/100,actual=actual_units/100,completion=round(actual_units*100/planned_units) if planned_units else None,bar_pct=min(100,round(actual_units*100/planned_units)) if planned_units else 0))
     planned=goal.units/100 if goal else 0
-    estimated=sum(s.estimated_minutes for s in timed); minutes=sum(s.actual_minutes for s in timed)
+    estimated=timed["estimated"] or 0; minutes=timed["minutes"] or 0
     completion=round(actual/planned*100) if planned else None
-    return render(request,'progress/index.html',{'sessions':sessions,'actual':actual,'planned':goal.units/100 if goal else 0,'estimated':sum(s.estimated_minutes for s in timed),'minutes':sum(s.actual_minutes for s in timed),'timed_count':len(timed),'rows':rows,'suggestion':suggestion,'completion':completion,'difference':abs(minutes-estimated)})
+    from humor.services import progress_message
+    from django.utils.translation import get_language
+    comment=progress_message(request.user,today,round(actual*100),goal.units if goal else None,get_language())
+    from django.core.paginator import Paginator
+    from django.utils.dateparse import parse_date
+    show_all=request.GET.get('history')=='all'
+    history=sessions
+    start=request.GET.get('start',''); end=request.GET.get('end','')
+    def safe_date(value):
+        try: return parse_date(value)
+        except (ValueError, TypeError): return None
+    if show_all:
+        if safe_date(start): history=history.filter(date__gte=safe_date(start))
+        if safe_date(end): history=history.filter(date__lte=safe_date(end))
+    else: history=history.filter(date__gte=today-timedelta(days=6),date__lte=today)
+    page=Paginator(history,20).get_page(request.GET.get('page'))
+    return render(request,'progress/index.html' ,{'comment':comment,'sessions':page,'history_page':page,'show_all':show_all,'start':start,'end':end,'chart':chart,'actual':actual,'planned':goal.units/100 if goal else 0,'estimated':estimated,'minutes':minutes,'timed_count':timed['count'],'rows':rows,'suggestion':suggestion,'completion':completion,'difference':abs(minutes-estimated)})
 @login_required
 def edit(request,pk):
     session=get_object_or_404(StudySession,pk=pk,user=request.user)
@@ -27,4 +53,4 @@ def edit(request,pk):
         form.save()
         if StudyPlan.objects.filter(user=request.user,active=True).exists(): generate(request.user)
         return redirect('progress:index')
-    return render(request,'shared/form.html',{'form':form,'title':_('Log actual study time'),'back':'progress:index'})
+    return render(request,'shared/form.html',{'form':form,'title':_('Edit time') if session.actual_minutes is not None else _('Add time'),'back':'progress:index'})

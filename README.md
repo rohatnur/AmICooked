@@ -66,3 +66,8 @@ Before final submission: test the actual deployed app with separate users, test 
 
 ## V3 usability update
 Scenario comparison, optional actual study minutes at task completion, clearer Reality Check, badge progress, mobile navigation and localized countdowns. No schema changes. Run `python manage.py collectstatic --noinput` and `python manage.py test` after updating. The 16 standalone algorithm tests passed in the build environment; Django was unavailable there, so the expanded Django suite needs local verification. The previously verified source had 58 passing tests; three new integration tests were added.
+
+## V4 workspace update
+The uploaded V3 source is the base. All original files and 61 original test methods are retained. Models, migrations, planner allocation, risk evaluation, scenario logic and account views are unchanged. Seven additional tests cover bulk lectures, direct progress, ownership, dashboard task completion and course-context exam creation. The expected complete suite is 68 tests. The independent 16-test algorithm suite passed; Django integration tests are still pending locally.
+
+The authenticated workspace uses grouped sidebar navigation, dashboard task completion, inline capacity controls, a compact calendar, course-related exams, bulk note entry, inline progress updates, scenario shortcuts and improved bilingual labels. Existing full edit forms remain available. No new migration or dependency is required for V4. After backup and copying, run `python manage.py check`, `python manage.py makemigrations --check --dry-run`, `python manage.py test`, and `python manage.py collectstatic --noinput`. See `docs/V4_UPDATE_TR.md`.

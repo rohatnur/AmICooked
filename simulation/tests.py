@@ -22,3 +22,36 @@ class ScenarioTests(TestCase):
         self.assertEqual(len(response.context['alternative_days']),14)
         self.assertTrue(all(not day['tasks'] for day in response.context['alternative_days']))
         self.assertEqual(StudyPlan.objects.count(),1)
+
+    def test_minute_change_requires_preview_and_applies_exactly(self):
+        WeeklyAvailability.objects.filter(user=self.user).update(minutes=30)
+        data={'extra':0,'extra_minutes':30,'action':'preview'}
+        response=self.client.post(reverse('simulation:index'),data)
+        self.assertEqual(response.status_code,200)
+        self.assertFalse(DateOverride.objects.exists())
+        self.assertEqual(response.context['alternative_days'][0]['minutes'],60)
+        data.update(action='apply',preview_token=response.context['preview_token'])
+        self.assertEqual(self.client.post(reverse('simulation:index'),data).status_code,302)
+        self.assertEqual(DateOverride.objects.filter(user=self.user,minutes=60).count(),14)
+
+    def test_cancel_links_and_preview_do_not_change_plan(self):
+        url=reverse('simulation:index')+'?source=exams'
+        response=self.client.get(url)
+        self.assertEqual(response.context['cancel_url'],reverse('exams:index'))
+        self.assertNotContains(response,'scenario-presets')
+        response=self.client.post(url,{'extra':1,'action':'preview'})
+        self.assertEqual(response.context['cancel_url'],reverse('exams:index'))
+        self.assertContains(response,'href="'+reverse('exams:index')+'"',count=4)
+        self.assertFalse(DateOverride.objects.exists())
+        self.assertEqual(StudyPlan.objects.get(active=True).pk,self.plan.pk)
+
+    def test_cancel_returns_only_to_owned_exam(self):
+        from exams.models import Exam
+        from django.utils import timezone
+        from datetime import timedelta
+        exam=Exam.objects.create(course=self.course,title='Final',exam_datetime=timezone.now()+timedelta(days=5))
+        url=reverse('simulation:index')+'?source=exam&exam='+str(exam.pk)
+        self.assertEqual(self.client.get(url).context['cancel_url'],reverse('analysis:detail',args=[exam.pk]))
+        other=get_user_model().objects.create_user('cancel-other')
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(url).context['cancel_url'],reverse('planner:index'))

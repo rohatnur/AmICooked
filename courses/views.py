@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 
 from .models import Course, LectureNote
-from .forms import CourseForm, LectureNoteForm
+from .forms import CourseForm, LectureNoteForm, BulkLectureForm
 from django.utils import timezone
 from progress.services import record_progress
 from achievements.services import refresh_badges
@@ -102,7 +102,7 @@ def course_detail(request, pk):
         'courses/course_detail.html',
         {
             'course': course,
-            'lecture_notes': lecture_notes
+            'lecture_notes': lecture_notes, 'exams': course.exams.order_by('exam_datetime'), 'bulk_form': BulkLectureForm()
         }
     )
 
@@ -148,6 +148,7 @@ def lecture_update(request, pk):
     )
 
     previous = lecture.progress
+    previous_pages, previous_page_count = lecture.completed_pages, lecture.page_count
     if request.method == 'POST':
         form = LectureNoteForm(
             request.POST, instance=lecture
@@ -155,7 +156,7 @@ def lecture_update(request, pk):
 
         if form.is_valid():
             form.save()
-            record_progress(lecture,previous)
+            record_progress(lecture,previous,previous_pages,previous_page_count)
             refresh_badges(request.user)
             refresh_plan(request.user)
 
@@ -199,3 +200,48 @@ def lecture_delete(request, pk):
         'courses/lecture_confirm_delete.html',
         {'lecture': lecture}
     )
+
+@login_required
+def lecture_bulk(request, course_pk):
+    from django.db import transaction
+    course = get_object_or_404(Course, pk=course_pk, user=request.user)
+    form = BulkLectureForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        with transaction.atomic():
+            for title in form.cleaned_data['titles']:
+                LectureNote.objects.create(course=course, title=title)
+            refresh_badges(request.user)
+            refresh_plan(request.user)
+        return redirect('courses:course_detail', pk=course.pk)
+    return render(request, 'courses/bulk_form.html', {'form': form, 'course': course})
+
+
+from django.views.decorators.http import require_POST
+from django.db import transaction
+from django.contrib.auth import get_user_model
+from django import forms
+from django.contrib import messages
+
+@login_required
+@require_POST
+@transaction.atomic
+def lecture_progress(request, pk):
+    get_user_model().objects.select_for_update().get(pk=request.user.pk)
+    lecture = get_object_or_404(LectureNote.objects.select_for_update(), pk=pk, course__user=request.user)
+    limit = lecture.page_count or 100
+    try:
+        amount = forms.IntegerField(min_value=0, max_value=limit).clean(request.POST.get('amount'))
+    except forms.ValidationError:
+        messages.error(request, _('Enter a valid progress amount.'))
+        return redirect('courses:course_detail', pk=lecture.course_id)
+    previous = lecture.progress
+    previous_pages, previous_page_count = lecture.completed_pages, lecture.page_count
+    if lecture.page_count:
+        lecture.completed_pages = amount
+    else:
+        lecture.progress = amount
+    lecture.save()
+    record_progress(lecture, previous, previous_pages, previous_page_count)
+    refresh_badges(request.user)
+    refresh_plan(request.user)
+    return redirect('courses:course_detail', pk=lecture.course_id)

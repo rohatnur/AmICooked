@@ -8,7 +8,7 @@
 
 <p>{% trans "Manage your courses and study progress." %}</p>
 
-<a href="{% url 'courses:course_create' %}">+ {% trans "Add Course" %}</a>
+<a class="btn" href="{% url 'courses:course_create' %}">+ {% trans "Add Course" %}</a>
 
 <div class="course-grid">
 
@@ -28,9 +28,9 @@
                 {% trans "Lectures" %}: {{ course.lecture_notes.count }}
             </p>
 
-            <a href="{% url 'courses:course_update' course.pk %}">{% trans "Edit" %}</a>
+            <a class="btn" href="{% url 'courses:course_detail' course.pk %}">{% trans "Open course" %}</a><div class="actions"><a href="{% url 'courses:course_update' course.pk %}">{% trans "Edit" %}</a>
 
-            <a href="{% url 'courses:course_delete' course.pk %}">{% trans "Delete" %}</a>
+            <a href="{% url 'courses:course_delete' course.pk %}">{% trans "Delete" %}</a></div>
 
         </article>
 

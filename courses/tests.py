@@ -219,3 +219,36 @@ class CoursesTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 302)
+
+    def test_bulk_lecture_creation(self):
+        response = self.client.post(reverse('courses:lecture_bulk', args=[self.course.pk]), {'titles': 'New A\nNew B'})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.course.lecture_notes.filter(title__in=['New A', 'New B']).count(), 2)
+
+    def test_bulk_lecture_other_user(self):
+        response = self.client.post(reverse('courses:lecture_bulk', args=[self.other_course.pk]), {'titles': 'Private'})
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(self.other_course.lecture_notes.exists())
+
+
+    def test_inline_progress_preserves_other_fields(self):
+        self.lecture.estimated_minutes = 60
+        self.lecture.save()
+        r = self.client.post(reverse('courses:lecture_progress', args=[self.lecture.pk]), {'amount': 30})
+        self.assertEqual(r.status_code, 302)
+        self.lecture.refresh_from_db()
+        self.assertEqual(self.lecture.progress, 60)
+        self.assertEqual(self.lecture.title, 'Lecture 1')
+        self.assertEqual(self.lecture.estimated_minutes, 60)
+
+    def test_inline_progress_rejects_invalid_amount(self):
+        self.client.post(reverse('courses:lecture_progress', args=[self.lecture.pk]), {'amount': 51})
+        self.lecture.refresh_from_db()
+        self.assertEqual(self.lecture.progress, 40)
+
+    def test_inline_progress_other_user(self):
+        note = LectureNote.objects.create(course=self.other_course, title='Private')
+        r = self.client.post(reverse('courses:lecture_progress', args=[note.pk]), {'amount': 100})
+        self.assertEqual(r.status_code, 404)
+        note.refresh_from_db()
+        self.assertEqual(note.progress, 0)

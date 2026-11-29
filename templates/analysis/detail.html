@@ -1,1 +1,266 @@
-{% extends 'base.html' %}{% load i18n %}{% block content %}<h1>{{ exam }}</h1><div class="course-grid"><section class="panel"><small>{% trans "COOKED METER" %}</small>{% if result.score is not None %}<div class="score" style="--score:{{ result.score }}%"><strong>{{ result.score }}</strong></div><h2>{% if result.score <= 20 %}{% trans "You're Chilling" %}{% elif result.score <= 40 %}{% trans "Lightly Toasted" %}{% elif result.score <= 60 %}{% trans "It's Getting Hot" %}{% elif result.score <= 80 %}{% trans "Deep Fried" %}{% else %}{% trans "Academic Disaster" %}{% endif %}</h2><p>{{ joke }}</p>{% else %}<p>{% trans 'No current score. Add notes or choose a future exam.' %}</p>{% endif %}<p>{% trans 'This is a study risk indicator, not a grade prediction.' %}</p><p>{% trans 'A low score means the remaining work fits the current plan better; it does not prove that you know the material.' %}</p></section><section class="panel"><h2>{% trans "Risk Breakdown" %}</h2><p>{% trans 'Incomplete work' %}: {{ result.incomplete }}%</p><progress max="100" value="{{ result.incomplete }}"></progress><p>{% trans 'Time pressure' %}: {{ result.pressure }}%</p><progress max="100" value="{{ result.pressure }}"></progress><p>{% trans 'Competition for study capacity' %}: {{ result.competition }}%</p><progress max="100" value="{{ result.competition }}"></progress><p data-countdown="{{ exam.exam_datetime|date:'c' }}">{{ result.days }} {% trans 'days' %}</p><p>{% trans 'Unscheduled work (lecture percentage points)' %}: {{ result.unplanned }}</p>{% if not result.count %}<p>{% trans 'Add lecture notes for a meaningful analysis.' %}</p>{% endif %}</section></div><section class="panel"><h2>{% trans "Recovery Plan" %}</h2>{% for note,gap in short %}<div class="task"><span>{{ note.title }}</span><small>{% trans 'Unscheduled work' %}: {{ gap }}%</small></div>{% endfor %}<p>{% trans 'Update your shared plan or compare alternative study capacity.' %}</p><div class="actions"><form method="post" action="{% url 'planner:generate' %}">{% csrf_token %}<button>{% trans 'Generate / update plan' %}</button></form><a class="btn" href="{% url 'simulation:index' %}">{% trans "What If?" %}</a><form method="post" action="{% url 'analysis:save' exam.pk %}">{% csrf_token %}<button>{% trans 'Save analysis' %}</button></form></div></section><section class="panel"><h2>{% trans 'History' %}</h2>{% for item in history %}<p>{{ item.created_at|date:'d M Y H:i' }} — {{ item.score }}/100</p>{% empty %}<p>{% trans 'No saved analyses.' %}</p>{% endfor %}</section>{% endblock %}
+
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block content %}
+
+<div class="heading">
+    <div>
+        <a href="{% url 'exams:index' %}">← {% trans 'Exams' %}</a>
+        <h1>{{ exam }}</h1>
+    </div>
+
+    <div class="actions">
+        <a class="btn secondary" href="{% url 'exams:edit' exam.pk %}">
+            {% trans 'Edit Exam' %}
+        </a>
+
+        <a class="btn secondary" href="{% url 'courses:course_detail' exam.course.pk %}">
+            {% trans 'Open course' %}
+        </a>
+    </div>
+</div>
+
+<div class="course-grid">
+
+    <section class="panel">
+
+        <small>{% trans "COOKED METER" %}</small>
+
+        {% if result.score is not None %}
+
+            {% if result.score <= 20 %}
+                <div class="score risk-low" style="--score:{{ result.score }}%">
+                    <strong>{{ result.score }}</strong>
+                </div>
+            {% elif result.score <= 60 %}
+                <div class="score risk-medium" style="--score:{{ result.score }}%">
+                    <strong>{{ result.score }}</strong>
+                </div>
+            {% else %}
+                <div class="score risk-high" style="--score:{{ result.score }}%">
+                    <strong>{{ result.score }}</strong>
+                </div>
+            {% endif %}
+
+            <h2>
+                {% if result.score <= 20 %}
+                    {% trans "You're Chilling" %}
+                {% elif result.score <= 40 %}
+                    {% trans "Lightly Toasted" %}
+                {% elif result.score <= 60 %}
+                    {% trans "It's Getting Hot" %}
+                {% elif result.score <= 80 %}
+                    {% trans "Deep Fried" %}
+                {% else %}
+                    {% trans "Academic Disaster" %}
+                {% endif %}
+            </h2>
+
+            <p>{{ joke }}</p>
+
+        {% else %}
+
+            <p>
+                {% trans 'No current score. Add notes or choose a future exam.' %}
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <section class="panel">
+
+        <h2>{% trans "Risk Breakdown" %}</h2>
+
+        <p>
+            {% trans 'Incomplete work' %}: {{ result.incomplete }}%
+        </p>
+
+        <progress max="100" value="{{ result.incomplete }}"></progress>
+
+        <p>
+            {% trans 'Competition for study capacity' %}: {{ result.competition }}%
+        </p>
+
+        <progress max="100" value="{{ result.competition }}"></progress>
+
+        <p>
+            {% trans 'Exam scope not scheduled before the exam' %}: {{ result.scope_gap_percent }}%
+        </p>
+
+        <progress max="100" value="{{ result.scope_gap_percent }}"></progress>
+
+        <p data-countdown="{{ exam.exam_datetime|date:'c' }}">
+            {{ result.days }} {% trans 'days' %}
+        </p>
+
+        {% if result.days > 366 %}
+            <p>
+                {% trans 'The plan covers at most 366 days; later exams are outside this forecast.' %}
+            </p>
+        {% endif %}
+
+        {% if result.unplanned %}
+
+            <p>
+                {% trans 'Unscheduled lecture equivalents' %}: {{ gap_notes|floatformat:2 }}
+                <br>
+                {% trans 'Minimum risk due to missing the deadline' %}: {{ result.risk_floor }}/100
+            </p>
+
+        {% elif result.count %}
+
+            <p class="good">
+                {% trans 'The remaining exam work fits your current plan.' %}
+            </p>
+
+        {% endif %}
+
+        {% if not result.count %}
+            <p>
+                {% trans 'Add lecture notes for a meaningful analysis.' %}
+            </p>
+        {% endif %}
+
+    </section>
+
+</div>
+
+<section class="panel">
+
+    <h2>{% trans 'Exam scope' %}</h2>
+
+    {% if scope_percent is not None %}
+
+        <p>
+            {% trans 'Lectures completed' %}: {{ scope_done }}/{{ notes|length }}
+            ·
+            {% trans 'Overall progress (including partial notes)' %}: {{ scope_percent }}%
+        </p>
+
+        <progress max="100" value="{{ scope_percent }}"></progress>
+
+    {% endif %}
+
+    {% for note in notes %}
+
+        <div class="task">
+
+            <a href="{% url 'courses:course_detail' exam.course.pk %}">
+                {{ note.title }}
+            </a>
+
+            <div>
+                {{ note.progress }}%
+                <progress max="100" value="{{ note.progress }}"></progress>
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <p>
+            {% trans 'Add lecture notes for a meaningful analysis.' %}
+        </p>
+
+    {% endfor %}
+
+</section>
+
+<section class="panel">
+
+    <h2>{% trans 'Exam study schedule' %}</h2>
+
+    <p>
+        {% trans 'This is a filtered view of your shared study plan.' %}
+        {% trans 'Preparation is scheduled before exam day because daily study hours are not specified.' %}
+    </p>
+
+    {% for task in exam_tasks %}
+
+        <div class="task">
+
+            <small>{{ task.date|date:'l, d M' }}</small>
+
+            <span>{{ task.label }}</span>
+
+            <span>
+                {% include 'planner/task_work.html' %}
+            </span>
+
+        </div>
+
+    {% empty %}
+
+        <p>{% trans 'No tasks planned.' %}</p>
+
+    {% endfor %}
+
+    <a class="btn secondary" href="{% url 'planner:index' %}">
+        {% trans 'Study Planner' %}
+    </a>
+
+</section>
+
+<section id="recovery" class="panel">
+
+    <h2>{% trans "Recovery Plan" %}</h2>
+
+    {% if not result.past and result.score is not None %}
+
+        {% if suggestion %}
+
+            <div class="callout">
+
+                {% if suggestion.extra %}
+                    <strong>
+                        {% trans 'Suggested extra notes per study day' %}: +{{ suggestion.extra }}
+                    </strong>
+                {% endif %}
+
+                {% if suggestion.extra_minutes %}
+                    <p>
+                        <strong>
+                            {% trans 'Suggested extra minutes per study day' %}: +{{ suggestion.extra_minutes }}
+                        </strong>
+                    </p>
+                {% endif %}
+
+                <p>
+                    {% trans 'Estimated new risk' %}: {{ suggestion.score }}/100
+                </p>
+
+                <p>
+                    {% trans 'This scenario fits the remaining exam work without increasing other exam gaps. Rest days stay unchanged.' %}
+                </p>
+
+                <a class="btn" href="{% url 'simulation:index' %}?extra={{ suggestion.extra }}&amp;extra_minutes={{ suggestion.extra_minutes }}&amp;source=exam&amp;exam={{ exam.pk }}">
+                    {% trans 'Review and apply scenario' %}
+                </a>
+
+            </div>
+
+        {% elif result.unplanned %}
+
+            <p>
+                {% trans 'No simple capacity increase fits all constraints. Review rest days, minute limits and priorities in What If?' %}
+            </p>
+
+            <a class="btn" href="{% url 'simulation:index' %}?source=exam&amp;exam={{ exam.pk }}">
+                {% trans "What If?" %}
+            </a>
+
+        {% else %}
+
+            <p class="good">
+                {% trans 'The remaining exam work fits your current plan.' %}
+            </p>
+
+        {% endif %}
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -43,3 +43,12 @@ class LectureNoteForm(forms.ModelForm):
             'estimated_minutes': _('Estimated Minutes (Optional)'),
             'progress': _('Progress (%)'),
         }
+
+class BulkLectureForm(forms.Form):
+    titles = forms.CharField(label=_('Lecture names (one per line)'), widget=forms.Textarea(attrs={'rows': 5}), max_length=8000)
+
+    def clean_titles(self):
+        titles = [line.strip() for line in self.cleaned_data['titles'].splitlines() if line.strip()]
+        if not titles or len(titles) > 50 or any(len(title) > 150 for title in titles):
+            raise forms.ValidationError(_('Enter 1 to 50 lecture names, each at most 150 characters.'))
+        return titles

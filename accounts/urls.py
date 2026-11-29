@@ -5,6 +5,7 @@ from . import views
 app_name = 'accounts'
 
 urlpatterns = [
+    path('password-change/', auth_views.PasswordChangeView.as_view(template_name='accounts/password_change.html', success_url='/'), name='password_change'),
     path('profile/', views.profile, name='profile'),
     path('language/', views.language, name='language'),
     path('register/', views.register, name='register'),

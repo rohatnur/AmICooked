@@ -16,10 +16,22 @@ def index(request):
 @login_required
 def edit(request,pk=None):
     exam=get_object_or_404(Exam,pk=pk,course__user=request.user) if pk else None
-    form=ExamForm(request.POST if request.method=='POST' else None,user=request.user,instance=exam)
+    initial={}
+    from courses.models import Course
+    source_course = None
+    course_id = request.GET.get('course', '')
+    if course_id.isascii() and course_id.isdigit() and len(course_id) <= 18:
+        source_course = Course.objects.filter(user=request.user,pk=int(course_id)).first()
+    if not exam and source_course and request.method=='GET':
+        initial['course']=source_course
+    form=ExamForm(request.POST if request.method=='POST' else None,user=request.user,instance=exam,initial=initial)
     if request.method=='POST' and form.is_valid():
-        form.save(); refresh_plan(request.user); return redirect('exams:index')
-    return render(request,'shared/form.html',{'form':form,'title':_('Edit Exam') if pk else _('Add Exam'),'back':'exams:index'})
+        saved = form.save()
+        refresh_plan(request.user)
+        if source_course and saved.course_id == source_course.pk:
+            return redirect('courses:course_detail', pk=source_course.pk)
+        return redirect('exams:index')
+    return render(request,'shared/form.html',{'form':form,'title':_('Edit Exam') if pk else _('Add Exam'),'back':'exams:index','back_course':source_course})
 @login_required
 def delete(request,pk):
     exam=get_object_or_404(Exam,pk=pk,course__user=request.user)

@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% load i18n %}{% block content %}<section class="form-card"><h1>{% trans 'Add multiple lectures' %}</h1><p>{{ course.name }}</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>{% trans 'Save' %}</button></form><a href="{% url 'courses:course_detail' course.pk %}">{% trans 'Cancel' %}</a></section>{% endblock %}

@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from courses.models import LectureNote
 from exams.models import Exam
 from .models import WeeklyAvailability, DateOverride, StudyPlan, PlanTask, DailyGoal
-from .engine import allocate
+from .engine import allocate, CURRENT_RULE, task_page_range
 
 VISIBLE_DAYS = 7
 SCENARIO_DAYS = 14
@@ -31,7 +31,10 @@ def inputs(user, today=None, priority=None):
         notes=list(exam.notes.all()) or list(exam.course.lecture_notes.all())
         for n in notes:
             if n.course_id==exam.course_id: deadlines.setdefault(n.pk,set()).add(day)
-    return [dict(id=n.pk,course_id=n.course_id,course_label=n.course.name,lecture_label=n.title,remaining=100-n.progress,deadlines=sorted(deadlines.get(n.pk,set())),estimated_minutes=n.estimated_minutes,page_count=n.page_count,priority=0 if n.course_id==priority else 1) for n in LectureNote.objects.filter(course__user=user,progress__lt=100).select_related('course').order_by('pk')]
+    from progress.models import StudySession
+    from django.db.models import Max
+    recent={row['lecture__course_id']:row['last'].isoformat() for row in StudySession.objects.filter(user=user,lecture__isnull=False).values('lecture__course_id').annotate(last=Max('date'))}
+    return [dict(id=n.pk,course_id=n.course_id,course_label=n.course.name,lecture_label=n.title,remaining=100-n.progress,deadlines=sorted(deadlines.get(n.pk,set())),estimated_minutes=n.estimated_minutes,page_count=n.page_count,completed_pages=n.completed_pages,last_studied=recent.get(n.course_id,''),priority=0 if n.course_id==priority else 1) for n in LectureNote.objects.filter(course__user=user,progress__lt=100).select_related('course').order_by('pk')]
 
 def horizon_for(user):
     last=Exam.objects.filter(course__user=user,exam_datetime__gt=timezone.now()).order_by('-exam_datetime').first()
@@ -43,10 +46,19 @@ def active_priority(user):
 def remaining_today(user, capacity):
     from progress.models import StudySession
     today=timezone.localdate()
-    done=sum(StudySession.objects.filter(user=user,date=today).values_list('units',flat=True))
-    # The pure allocator accepts integer lecture limits by default, with exact
-    # partial units provided through its separate units callback below.
-    return max(0,capacity(today)*100-done)
+    sessions=StudySession.objects.filter(user=user,date=today)
+    done=len({(s.lecture_id,) if s.lecture_id is not None else (None,s.course_label,s.lecture_label) for s in sessions})
+    return max(0,capacity(today)-done)*100
+
+def spent_minutes(user,day):
+    from progress.models import StudySession
+    def used(s):
+        if s.actual_minutes is not None: return s.actual_minutes
+        if s.estimated_minutes is not None: return s.estimated_minutes
+        if s.pages_studied is not None and s.total_pages_at_study:
+            return (60*s.pages_studied+s.total_pages_at_study-1)//s.total_pages_at_study
+        return (60*s.units+99)//100
+    return sum(used(s) for s in StudySession.objects.filter(user=user,date=day))
 
 def preview(user, capacity=None, priority=None, horizon=None, minutes=None):
     today=timezone.localdate(); priority=active_priority(user) if priority is None else priority
@@ -54,27 +66,28 @@ def preview(user, capacity=None, priority=None, horizon=None, minutes=None):
     days=[today+timedelta(days=i) for i in range(horizon)]
     base=capacity or capacities(user); today_left=remaining_today(user,base)
     from progress.models import StudySession
-    spent=sum(StudySession.objects.filter(user=user,date=today,actual_minutes__isnull=False).values_list('actual_minutes',flat=True))
+    spent=spent_minutes(user,today)
     base_minutes=minutes or minute_limits(user)
     def effective_minutes(day):
         m=base_minutes(day)
         return max(0,m-spent) if m is not None and day==today else m
-    # The allocator receives units, not rounded-down lecture counts.
-    return allocate(notes,days,lambda day: today_left/100 if day==today else base(day),effective_minutes)
+    # Each distinct note already studied today consumes a full daily slot.
+    return allocate(notes,days,lambda day: today_left/100 if day==today else base(day),effective_minutes,rule=CURRENT_RULE)
 
 @transaction.atomic
-def generate(user, capacity=None, priority=None):
+def generate(user, capacity=None, priority=None, revise_goal=False):
     get_user_model().objects.select_for_update().get(pk=user.pk)
     if priority is None: priority=active_priority(user)
     tasks,remaining=preview(user,capacity,priority)
     today=timezone.localdate(); notes={n['id']:n for n in inputs(user,priority=priority)}
     cap=capacity or capacities(user); mins=minute_limits(user)
-    snapshot={'start':today.isoformat(),'notes':[dict(n,deadlines=[d.isoformat() for d in n['deadlines']]) for n in notes.values()], 'days':[{ 'date':(today+timedelta(days=i)).isoformat(),'capacity':cap(today+timedelta(days=i)),'minutes':mins(today+timedelta(days=i))} for i in range(horizon_for(user))], 'rule':'1.0','daily_units':{d.isoformat():sum(t['units'] for t in tasks if t['date']==d) for d in [today+timedelta(days=i) for i in range(horizon_for(user))]}}
+    snapshot={'start':today.isoformat(),'notes':[dict(n,deadlines=[d.isoformat() for d in n['deadlines']]) for n in notes.values()], 'days':[{ 'date':(today+timedelta(days=i)).isoformat(),'capacity':cap(today+timedelta(days=i)),'minutes':mins(today+timedelta(days=i))} for i in range(horizon_for(user))], 'rule':CURRENT_RULE,'daily_units':{d.isoformat():sum(t['units'] for t in tasks if t['date']==d) for d in [today+timedelta(days=i) for i in range(horizon_for(user))]}}
+    snapshot['task_reasons']={f"{t['date'].isoformat()}:{t['lecture_id']}":t['priority_reason'] for t in tasks if t.get('priority_reason')}
     from progress.models import StudySession
     if snapshot['days']:
         snapshot['days'][0]['capacity']=remaining_today(user,cap)/100
         if snapshot['days'][0]['minutes'] is not None:
-            spent=sum(StudySession.objects.filter(user=user,date=today,actual_minutes__isnull=False).values_list('actual_minutes',flat=True))
+            spent=spent_minutes(user,today)
             snapshot['days'][0]['minutes']=max(0,snapshot['days'][0]['minutes']-spent)
     old=StudyPlan.objects.filter(user=user,active=True).first()
     if old:
@@ -89,19 +102,30 @@ def generate(user, capacity=None, priority=None):
     for t in tasks:
         if t['date']>=today+timedelta(days=VISIBLE_DAYS): continue
         n=notes[t['lecture_id']]; estimate=n['estimated_minutes']
-        records.append(PlanTask(plan=plan,**t,course_label=n['course_label'],lecture_label=n['lecture_label'],estimated_minutes=(estimate*t['units']+99)//100 if estimate else None))
+        interval=task_page_range(n,t['target_progress'],t['units'])
+        if estimate and interval:
+            estimated=(estimate*interval['pages_to_study']+n['page_count']-1)//n['page_count']
+        else:
+            estimated=(estimate*t['units']+99)//100 if estimate else None
+        records.append(PlanTask(plan=plan,**{k:v for k,v in t.items() if k!='priority_reason'},course_label=n['course_label'],lecture_label=n['lecture_label'],estimated_minutes=estimated))
     PlanTask.objects.bulk_create(records)
-    # Freeze today's goal, never rewrite past days. Preserve goals on replan.
+    # Revisions initiated by the user change today’s target. Automatic
+    # re-planning after a task keeps the original target for Reality Check.
     from progress.models import StudySession
-    new_goal=sum(t.units for t in records if t.date==today)
+    new_goal=sum(t.units for t in records if t.date==today)+sum(StudySession.objects.filter(user=user,date=today).values_list("units",flat=True))
     goal,created=DailyGoal.objects.get_or_create(user=user,date=today,defaults={'units':new_goal})
-    if not created and not StudySession.objects.filter(user=user,date=today).exists():
+    if not created and goal.units != new_goal and (revise_goal or not StudySession.objects.filter(user=user,date=today).exists()):
         goal.units=new_goal; goal.save(update_fields=['units'])
+    prune_history(user)
     return plan,remaining
+
+def prune_history(user):
+    keep=list(StudyPlan.objects.filter(user=user).order_by("-active","-pk").values_list("pk",flat=True)[:5])
+    StudyPlan.objects.filter(user=user,active=False).exclude(pk__in=keep).delete()
 
 def ensure_current(user):
     plan=StudyPlan.objects.filter(user=user,active=True).first()
     # A new day naturally replans missed work; explicit changes also regenerate.
-    if plan and timezone.localtime(plan.created_at).date()!=timezone.localdate():
+    if plan and (timezone.localtime(plan.created_at).date()!=timezone.localdate() or plan.snapshot.get("rule")!=CURRENT_RULE):
         plan,_=generate(user)
     return plan

@@ -22,3 +22,12 @@ class ExamTests(TestCase):
         exam=Exam.objects.create(course=self.other_course,title='Private',exam_datetime=timezone.now()+timedelta(days=2))
         for url in ['exams:edit','exams:delete','analysis:detail','analysis:save']:
             self.assertEqual(self.client.post(reverse(url,args=[exam.pk])).status_code,404)
+
+
+    def test_course_context_on_create(self):
+        url=reverse('exams:add')+'?course='+str(self.course.pk)
+        r=self.client.get(url)
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(r.context['form'].initial['course'],self.course)
+        r=self.client.post(url,self.data())
+        self.assertRedirects(r,reverse('courses:course_detail',args=[self.course.pk]),fetch_redirect_response=False)

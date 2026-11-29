@@ -10,9 +10,9 @@
 
 <p>{{ course.description }}</p>
 
-<a href="{% url 'courses:lecture_create' course.pk %}">+ {% trans "Add Lecture" %}</a>
+<div class="actions"><a class="btn" href="{% url 'courses:lecture_create' course.pk %}">+ {% trans "Add Lecture" %}</a><a class="btn secondary" href="{% url 'courses:course_update' course.pk %}">{% trans "Edit Course" %}</a><a class="btn secondary" href="{% url 'exams:add' %}?course={{ course.pk }}">+ {% trans "Add Exam" %}</a></div><details class="panel"><summary>{% trans "Exams" %} ({{ exams.count }})</summary>{% for exam in exams %}<div class="task"><div><strong>{{ exam.title }}</strong><p>{{ exam.exam_datetime|date:'d M Y H:i' }}</p></div><div class="actions"><a href="{% url 'analysis:detail' exam.pk %}">{% trans "Analysis" %}</a><a href="{% url 'exams:edit' exam.pk %}?course={{ course.pk }}">{% trans "Edit" %}</a></div></div>{% empty %}<p>{% trans "No exams yet." %}</p>{% endfor %}</details>
 
-<div class="lecture-grid">
+<details class="panel"><summary>{% trans "Add multiple lectures" %}</summary><form method="post" action="{% url 'courses:lecture_bulk' course.pk %}">{% csrf_token %}{{ bulk_form.as_p }}<button>{% trans "Save" %}</button></form></details><div class="lecture-grid">
 
     {% for lecture in lecture_notes %}
 
@@ -41,7 +41,7 @@
                 <p>{% trans "Completed!" %}</p>
             {% endif %}
 
-            <a href="{% url 'courses:lecture_update' lecture.pk %}">{% trans "Edit / Update Progress" %}</a>
+            <details class="inline-settings"><summary>{% trans "Update progress" %}</summary><form method="post" action="{% url 'courses:lecture_progress' lecture.pk %}">{% csrf_token %}{% if lecture.page_count %}<label for="pages-{{ lecture.pk }}">{% trans "Completed Pages" %} / {{ lecture.page_count }}</label><input id="pages-{{ lecture.pk }}" name="amount" type="number" min="0" max="{{ lecture.page_count }}" value="{{ lecture.completed_pages }}" required>{% else %}<label for="pct-{{ lecture.pk }}">{% trans "Progress (%)" %}</label><input id="pct-{{ lecture.pk }}" name="amount" type="number" min="0" max="100" value="{{ lecture.progress }}" required>{% endif %}<button>{% trans "Save" %}</button></form></details><a href="{% url 'courses:lecture_update' lecture.pk %}">{% trans "Edit" %}</a>
 
             <a href="{% url 'courses:lecture_delete' lecture.pk %}">{% trans "Delete" %}</a>
 

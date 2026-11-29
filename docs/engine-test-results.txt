@@ -1,21 +1,45 @@
+test_critical_exam_overrides_user_priority (test_balanced_engine.BalancedEngineTests.test_critical_exam_overrides_user_priority) ... ok
+test_default_is_live_rule (test_balanced_engine.BalancedEngineTests.test_default_is_live_rule) ... ok
+test_distant_exam_interleaves_normal_work (test_balanced_engine.BalancedEngineTests.test_distant_exam_interleaves_normal_work) ... ok
+test_large_page_count_exact_start (test_balanced_engine.BalancedEngineTests.test_large_page_count_exact_start) ... ok
+test_multiple_page_segments_are_contiguous (test_balanced_engine.BalancedEngineTests.test_multiple_page_segments_are_contiguous) ... ok
+test_normal_courses_rotate (test_balanced_engine.BalancedEngineTests.test_normal_courses_rotate) ... ok
+test_off_days_change_urgency (test_balanced_engine.BalancedEngineTests.test_off_days_change_urgency) ... ok
+test_overlapping_exam_capacity_is_shared (test_balanced_engine.BalancedEngineTests.test_overlapping_exam_capacity_is_shared) ... ok
+test_page_ranges_follow_exact_completed_pages (test_balanced_engine.BalancedEngineTests.test_page_ranges_follow_exact_completed_pages) ... ok
+test_percent_only_has_no_page_range (test_balanced_engine.BalancedEngineTests.test_percent_only_has_no_page_range) ... ok
+test_regular_work_does_not_fill_spare_with_new_partial (test_balanced_engine.BalancedEngineTests.test_regular_work_does_not_fill_spare_with_new_partial) ... ok
+test_shared_note_counted_once_and_exam_day_excluded (test_balanced_engine.BalancedEngineTests.test_shared_note_counted_once_and_exam_day_excluded) ... ok
+test_time_limits_protect_exam_and_daily_budgets (test_balanced_engine.BalancedEngineTests.test_time_limits_protect_exam_and_daily_budgets) ... ok
+test_two_exam_deadlines_and_normal_work (test_balanced_engine.BalancedEngineTests.test_two_exam_deadlines_and_normal_work) ... ok
+test_whole_note_that_fits_is_not_wasted (test_balanced_engine.BalancedEngineTests.test_whole_note_that_fits_is_not_wasted) ... ok
 test_deadline_priority (test_engine.EngineTests.test_deadline_priority) ... ok
 test_exam_date_excluded (test_engine.EngineTests.test_exam_date_excluded) ... ok
 test_explicit_course_priority (test_engine.EngineTests.test_explicit_course_priority) ... ok
 test_fractional_capacity_after_progress (test_engine.EngineTests.test_fractional_capacity_after_progress) ... ok
 test_jokes_deterministic_and_bilingual (test_engine.EngineTests.test_jokes_deterministic_and_bilingual) ... ok
+test_legacy_rule_replays_reservation (test_engine.EngineTests.test_legacy_rule_replays_reservation) ... ok
 test_limit_and_partial_notes (test_engine.EngineTests.test_limit_and_partial_notes) ... ok
 test_no_tasks_on_off_day (test_engine.EngineTests.test_no_tasks_on_off_day) ... ok
 test_normal_work_gets_space (test_engine.EngineTests.test_normal_work_gets_space) ... ok
 test_optional_minutes (test_engine.EngineTests.test_optional_minutes) ... ok
 test_override (test_engine.EngineTests.test_override) ... ok
 test_page_rounding_does_not_exceed_budget (test_engine.EngineTests.test_page_rounding_does_not_exceed_budget) ... ok
+test_partial_notes_first (test_engine.EngineTests.test_partial_notes_first) ... ok
 test_risk_changes_with_capacity (test_engine.EngineTests.test_risk_changes_with_capacity) ... ok
 test_risk_empty_and_done (test_engine.EngineTests.test_risk_empty_and_done) ... ok
 test_risk_matches_design_example (test_engine.EngineTests.test_risk_matches_design_example) ... ok
 test_shared_note_not_double_counted (test_engine.EngineTests.test_shared_note_not_double_counted) ... ok
+test_urgent_work_not_displaced (test_engine.EngineTests.test_urgent_work_not_displaced) ... ok
+test_whole_notes_preferred_in_mixed_plan (test_engine.EngineTests.test_whole_notes_preferred_in_mixed_plan) ... ok
 test_zero_minutes (test_engine.EngineTests.test_zero_minutes) ... ok
+test_historical_rule_unchanged (test_engine.V7EngineTests.test_historical_rule_unchanged) ... ok
+test_normal_course_grouping (test_engine.V7EngineTests.test_normal_course_grouping) ... ok
+test_progress_message_distinguishes_exceeded_and_zero (test_engine.V7EngineTests.test_progress_message_distinguishes_exceeded_and_zero) ... ok
+test_small_spare_budget_does_not_start_fresh_normal_note (test_engine.V7EngineTests.test_small_spare_budget_does_not_start_fresh_normal_note) ... ok
+test_urgent_work_can_use_small_spare_budget (test_engine.V7EngineTests.test_urgent_work_can_use_small_spare_budget) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 0.001s
+Ran 40 tests in 0.003s
 
 OK

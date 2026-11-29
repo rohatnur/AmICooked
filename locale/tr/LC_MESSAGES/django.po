@@ -3,7 +3,6 @@
 # This file is distributed under the same license as the AmICooked project.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: AmICooked 2.0\n"
@@ -113,7 +112,7 @@ msgid "TIME UNTIL DISASTER"
 msgstr "FELAKETE KALAN SÜRE"
 
 msgid "SURVIVAL PROGRESS"
-msgstr "HAYATTA KALMA İLERLEMESİ"
+msgstr "GENEL ÇALIŞMA İLERLEMESİ"
 
 msgid "ACADEMIC SURVIVAL / DASHBOARD"
 msgstr "AKADEMİK HAYATTA KALMA / KONTROL PANELİ"
@@ -151,12 +150,8 @@ msgstr "Girişe Dön"
 msgid "Check Your Email"
 msgstr "E-postanı Kontrol Et"
 
-msgid ""
-"If an account exists with this email address, a password reset link will "
-"be sent."
-msgstr ""
-"Bu e-posta adresine ait bir hesap varsa parola sıfırlama bağlantısı "
-"gönderilecektir."
+msgid "If an account exists with this email address, a password reset link will be sent."
+msgstr "Bu e-posta adresine ait bir hesap varsa parola sıfırlama bağlantısı gönderilecektir."
 
 msgid "Create a New Password"
 msgstr "Yeni Parola Oluştur"
@@ -276,18 +271,14 @@ msgid "Academic Disaster"
 msgstr "Akademik Felaket"
 
 msgid ""
-"Compare an alternative plan without changing your real plan. Changes "
-"apply to the next 14 days only."
+"Compare an alternative plan without changing your real plan. Changes apply to the next 14 days "
+"only."
 msgstr ""
-"Gerçek planını değiştirmeden alternatif bir planı karşılaştır. "
-"Değişiklikler yalnızca önümüzdeki 14 güne uygulanır."
+"Gerçek planını değiştirmeden alternatif bir planı karşılaştır. Değişiklikler yalnızca önümüzdeki "
+"14 güne uygulanır."
 
-msgid ""
-"Leave weekday fields blank to keep the usual limits. A zero makes that "
-"day a day off."
-msgstr ""
-"Normal sınırları korumak için hafta günü alanlarını boş bırak. Sıfır, o "
-"günü dinlenme günü yapar."
+msgid "Leave weekday fields blank to keep the usual limits. A zero makes that day a day off."
+msgstr "Normal sınırları korumak için hafta günü alanlarını boş bırak. Sıfır, o günü dinlenme günü yapar."
 
 msgid "Compare"
 msgstr "Karşılaştır"
@@ -299,7 +290,7 @@ msgid "Comparison"
 msgstr "Karşılaştırma"
 
 msgid "Unscheduled lecture equivalents"
-msgstr "Plana sığmayan not miktarı"
+msgstr "Plana sığmayan çalışma (not)"
 
 msgid "Exam"
 msgstr "Sınav"
@@ -371,7 +362,7 @@ msgid "Use this as a guide when setting your limits."
 msgstr "Çalışma sınırlarını belirlerken bunu rehber olarak kullan."
 
 msgid "Set capacity"
-msgstr "Kapasiteyi Belirle"
+msgstr "Çalışma Düzenini Ayarla"
 
 msgid "At least three past study days are needed for a suggestion."
 msgstr "Öneri için en az üç geçmiş çalışma günü gerekir."
@@ -425,13 +416,13 @@ msgid "Progress"
 msgstr "İlerleme"
 
 msgid "Lectures"
-msgstr "Ders notları"
+msgstr "not"
 
 msgid "Plan history"
 msgstr "Plan Geçmişi"
 
 msgid "Study capacity"
-msgstr "Çalışma Kapasitesi"
+msgstr "Çalışma Düzeni"
 
 msgid "Weekly routine"
 msgstr "Haftalık Düzen"
@@ -452,13 +443,13 @@ msgid "Set your capacity and generate a plan after adding lectures."
 msgstr "Ders notlarını ekledikten sonra kapasiteni belirle ve bir plan oluştur."
 
 msgid "Capacity"
-msgstr "Kapasite"
+msgstr "Günlük hedef"
 
 msgid "Target progress"
 msgstr "Hedef ilerleme"
 
 msgid "Work"
-msgstr "İş yükü"
+msgstr "Bu görevde çalışılacak bölüm"
 
 msgid "Time estimate unknown"
 msgstr "Süre tahmini bilinmiyor"
@@ -515,7 +506,7 @@ msgid "Optional minutes"
 msgstr "Dakika (isteğe bağlı)"
 
 msgid "Lecture capacity"
-msgstr "Ders notu kapasitesi"
+msgstr "Günlük not hedefi"
 
 msgid "Choose today or a future date."
 msgstr "Bugünü veya gelecek bir tarihi seç."
@@ -566,7 +557,7 @@ msgid "Unstoppable"
 msgstr "Durdurulamaz"
 
 msgid "Academic Survivor"
-msgstr "Akademik Kurtulan"
+msgstr "Akademik Hayatta Kalan"
 
 msgid "Last-Minute Legend"
 msgstr "Son Dakika Efsanesi"
@@ -632,7 +623,7 @@ msgid "Preferred language"
 msgstr "Tercih edilen dil"
 
 msgid "Profile"
-msgstr "Profil"
+msgstr "Ayarlar / Profil"
 
 msgid "Actual minutes"
 msgstr "Gerçek dakika"
@@ -671,11 +662,11 @@ msgid "Time data is incomplete; time fit cannot be fully checked."
 msgstr "Süre bilgileri eksik; zaman sınırına uyum tamamen doğrulanamıyor."
 
 msgid ""
-"A positive number adds capacity to each study day; a negative number "
-"reduces it. Rest days stay unchanged unless you set them explicitly."
+"A positive number adds capacity to each study day; a negative number reduces it. Rest days stay "
+"unchanged unless you set them explicitly."
 msgstr ""
-"Pozitif sayı çalışma günlerindeki kapasiteyi artırır, negatif sayı "
-"azaltır. Dinlenme günleri ayrıca değiştirilmedikçe aynı kalır."
+"Pozitif sayı çalışma günlerindeki kapasiteyi artırır, negatif sayı azaltır. Dinlenme günleri "
+"ayrıca değiştirilmedikçe aynı kalır."
 
 msgid "Weekly capacity"
 msgstr "Haftalık kapasite"
@@ -715,12 +706,8 @@ msgstr "Bu senaryo sınava kadar daha fazla not bitirmene yardımcı oluyor."
 msgid "The amount of unfinished exam work stays the same."
 msgstr "Sınava kadar yetişmeyecek çalışma miktarı değişmiyor."
 
-msgid ""
-"One whole note counts as 1; half a note counts as 0.5. These are "
-"estimates, not guarantees."
-msgstr ""
-"Bir tam not 1, yarım not 0,5 olarak hesaplanır. Bunlar tahmini "
-"sonuçlardır."
+msgid "One whole note counts as 1; half a note counts as 0.5. These are estimates, not guarantees."
+msgstr "Bir tam not 1, yarım not 0,5 olarak hesaplanır. Bunlar tahmini sonuçlardır."
 
 msgid "Current planned notes"
 msgstr "Mevcut plandaki not miktarı"
@@ -782,9 +769,284 @@ msgid "No upcoming exams."
 msgstr "Yaklaşan sınav yok."
 
 msgid ""
-"A low score means the remaining work fits the current plan better; it "
-"does not prove that you know the material."
+"A low score means the remaining work fits the current plan better; it does not prove that you "
+"know the material."
 msgstr ""
-"Düşük puan, kalan çalışmanın mevcut plana daha iyi sığdığını gösterir; "
-"konuyu öğrendiğini kanıtlamaz."
+"Düşük puan, kalan çalışmanın mevcut plana daha iyi sığdığını gösterir; konuyu öğrendiğini "
+"kanıtlamaz."
 
+msgid "Workspace"
+msgstr "Çalışma Alanı"
+
+msgid "Exam preparation"
+msgstr "Sınav Hazırlığı"
+
+msgid "My progress"
+msgstr "İlerlemem"
+
+msgid "Settings"
+msgstr "Ayarlar"
+
+msgid "Overall progress (including partial notes)"
+msgstr "Genel ilerleme (kısmi çalışmalar dahil)"
+
+msgid "Start here"
+msgstr "Buradan başla"
+
+msgid "Add your courses and lecture notes, set your weekly capacity, then generate a plan."
+msgstr "Derslerini ve notlarını ekle, haftalık çalışma hedefini belirle ve planını oluştur."
+
+msgid "Change this day"
+msgstr "Bu günü düzenle"
+
+msgid "One more note per study day"
+msgstr "Her çalışma günü bir not daha fazla"
+
+msgid "One less note per study day"
+msgstr "Her çalışma günü bir not daha az"
+
+msgid "Keep my usual capacity"
+msgstr "Mevcut çalışma hedefimi koru"
+
+msgid "Advanced scenario settings"
+msgstr "Gelişmiş senaryo ayarları"
+
+msgid "Extra or fewer notes per study day"
+msgstr "Günlük çalışma hedefini artır veya azalt (+/− not)"
+
+msgid "Update progress"
+msgstr "İlerlemeyi güncelle"
+
+msgid "Add multiple lectures"
+msgstr "Birden fazla ders notu ekle"
+
+msgid "Lecture names (one per line)"
+msgstr "Ders notu adları (her satıra bir tane)"
+
+msgid "Enter 1 to 50 lecture names, each at most 150 characters."
+msgstr "Her biri en fazla 150 karakter olan 1–50 ders notu adı gir."
+
+msgid "Enter a valid progress amount."
+msgstr "Geçerli bir ilerleme miktarı gir."
+
+msgid "Open course"
+msgstr "Dersi aç"
+
+msgid "Study work that fits (note units)"
+msgstr "Yetişebilecek çalışma (not birimi)"
+
+msgid "Study work that does not fit (note units)"
+msgstr "Yetişmeyecek çalışma (not birimi)"
+
+msgid "Current planned work (note units)"
+msgstr "Mevcut planlanan çalışma (not birimi)"
+
+msgid "Alternative planned work (note units)"
+msgstr "Alternatif planlanan çalışma (not birimi)"
+
+msgid "Planned work (note units)"
+msgstr "Planlanan çalışma (not birimi)"
+
+msgid "One whole note counts as 1; half a note counts as 0.5."
+msgstr "Bir tam not 1, yarım not 0,5 birimdir."
+
+msgid "Only study records with both time values are compared."
+msgstr "Yalnızca hem tahmini hem gerçek süresi girilmiş kayıtlar karşılaştırılır."
+
+msgid "Switch theme"
+msgstr "Temayı değiştir"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Close menu"
+msgstr "Menüyü kapat"
+
+msgid "Add your courses"
+msgstr "Derslerini ekle"
+
+msgid "Add lecture notes"
+msgstr "Ders notlarını ekle"
+
+msgid "Overall Cooked Score"
+msgstr "Genel risk puanı"
+
+msgid "Highest risk among upcoming exams"
+msgstr "Yaklaşan sınavlar arasındaki en yüksek risk"
+
+msgid "No current exam risk score."
+msgstr "Henüz hesaplanabilir sınav riski yok."
+
+msgid "Filter tasks"
+msgstr "Görevleri filtrele"
+
+msgid "All tasks"
+msgstr "Tüm görevler"
+
+msgid "Regular study"
+msgstr "Normal ders çalışması"
+
+msgid "Exam scope"
+msgstr "Sınav kapsamı"
+
+msgid "Exam study schedule"
+msgstr "Sınava özel çalışma programı"
+
+msgid "This is a filtered view of your shared study plan."
+msgstr "Bu liste ortak çalışma planından yalnızca bu sınava ait görevleri gösterir."
+
+msgid "Suggested extra notes per study day"
+msgstr "Çalışma günlerine eklenmesi önerilen not sayısı"
+
+msgid "Estimated new risk"
+msgstr "Tahmini yeni risk"
+
+msgid ""
+"This scenario fits the remaining exam work without increasing other exam gaps. Rest days and "
+"minute limits stay unchanged."
+msgstr ""
+"Bu senaryoda kalan sınav konuları yetişiyor ve diğer sınavlarda eksik kalan çalışma artmıyor. "
+"Dinlenme günleri ve süre sınırları değişmiyor."
+
+msgid "Review and apply scenario"
+msgstr "Senaryoyu incele ve uygula"
+
+msgid ""
+"No simple capacity increase fits all constraints. Review rest days, minute limits and priorities "
+"in What If?"
+msgstr ""
+"Mevcut sınırlar içinde yalnızca not kapasitesini artırmak yeterli değil. Ya Şöyle Olsaydı? "
+"bölümünde dinlenme günlerini, süre sınırlarını ve öncelikleri incele."
+
+msgid "The remaining exam work fits your current plan."
+msgstr "Kalan sınav konuları mevcut planına sığıyor."
+
+msgid "Last seven days"
+msgstr "Son yedi gün"
+
+msgid "A dash means no saved goal for that day."
+msgstr "Çizgi işareti o gün için kayıtlı hedef olmadığını gösterir."
+
+msgid "Choose one of your own courses."
+msgstr "Kendi derslerinden birini seç."
+
+msgid "Prefer a course when allocating study time. This can affect exam risk, so review your results."
+msgstr ""
+"Çalışma zamanı dağıtılırken bir derse öncelik ver. Bu, sınav riskini etkileyebilir; sonuçlarını "
+"kontrol et."
+
+msgid "No preferred course"
+msgstr "Özel ders önceliği yok"
+
+msgid "Total workload"
+msgstr "Toplam çalışma (not)"
+
+msgid "All remaining work fits the plan."
+msgstr "Kalan çalışmaların tamamı plana sığıyor."
+
+msgid "Complete the earlier part of this note first."
+msgstr "Önce bu notun önceki bölümünü tamamla."
+
+msgid "Change password"
+msgstr "Şifre değiştir"
+
+msgid "This work will be recorded for today."
+msgstr "Bu çalışma bugünün çalışma geçmişine kaydedilecek."
+
+msgid "Only the five most recent plans are kept."
+msgstr "Yalnızca son beş plan saklanır."
+
+msgid "Daily goal performance"
+msgstr "Son 7 günün hedef performansı"
+
+msgid "No planned work"
+msgstr "Çalışma hedefi yok"
+
+msgid "No saved goal"
+msgstr "Kayıtlı hedef yok"
+
+msgid "notes studied"
+msgstr "not çalışıldı"
+
+msgid "All study history"
+msgstr "Tüm çalışma geçmişi"
+
+msgid "Study history — last 7 days"
+msgstr "Çalışma geçmişi — son 7 gün"
+
+msgid "View all history"
+msgstr "Tüm geçmişi gör"
+
+msgid "From date"
+msgstr "Başlangıç tarihi"
+
+msgid "To date"
+msgstr "Bitiş tarihi"
+
+msgid "Filter"
+msgstr "Filtrele"
+
+msgid "Edit time"
+msgstr "Süreyi Düzenle"
+
+msgid "Add time"
+msgstr "Süre Ekle"
+
+msgid "Previous page"
+msgstr "Önceki sayfa"
+
+msgid "Next page"
+msgstr "Sonraki sayfa"
+
+#, python-format
+msgid "Study from %(start)s%% to %(target)s%%."
+msgstr "İlerlemeyi %%%(start)s seviyesinden %%%(target)s seviyesine çıkar."
+
+msgid "Give this course extra preference when exam deadlines allow."
+msgstr "Sınav tarihleri izin verdiğinde bu derse öncelik ver."
+
+#, python-format
+msgid "Study page %(page)s."
+msgstr "%(page)s. sayfayı çalış."
+
+#, python-format
+msgid "Study pages %(first)s–%(last)s (%(count_pages)s pages)."
+msgstr "%(first)s–%(last)s. sayfaları çalış (%(count_pages)s sayfa)."
+
+msgid "Notes without a time estimate use an approximate 60-minute duration when a time limit is set."
+msgstr "Süre sınırı belirlenmişse, süre tahmini olmayan bir tam not için yaklaşık 60 dakika kullanılır."
+
+msgid "The plan covers at most 366 days; later exams are outside this forecast."
+msgstr "Plan en fazla 366 günü kapsar; daha sonraki sınavlar bu öngörünün dışındadır."
+
+msgid "pages"
+msgstr "sayfa"
+
+msgid "Extra or fewer minutes per study day (existing time limits only)"
+msgstr "Çalışma günü başına ekle veya azalt (dakika, yalnızca mevcut süre sınırları için)"
+
+msgid "Suggested extra minutes per study day"
+msgstr "Çalışma günü başına önerilen ek süre (dakika)"
+
+msgid ""
+"This scenario fits the remaining exam work without increasing other exam gaps. Rest days stay "
+"unchanged."
+msgstr ""
+"Bu senaryoda diğer sınavlarda yetişmeyen çalışma artmadan kalan konular plana sığıyor. Dinlenme "
+"günleri değişmez."
+
+msgid "Preparation is scheduled before exam day because daily study hours are not specified."
+msgstr "Günlük çalışma saatleri belirtilmediği için hazırlık sınav gününden önce planlanır."
+
+msgid "page"
+msgstr "sayfa"
+
+msgid "An exam deadline takes priority over your preferred course here."
+msgstr "Burada sınava yetişebilmek için öncelikli dersin yerine bu görev öne alındı."
+
+
+msgid "Exam scope not scheduled before the exam"
+msgstr "Sınavdan önce yetişmeyecek sınav kapsamı"
+
+msgid "Minimum risk due to missing the deadline"
+msgstr "Yetişmeyen konular nedeniyle en düşük risk puanı"
