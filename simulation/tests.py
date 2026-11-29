@@ -16,3 +16,9 @@ class ScenarioTests(TestCase):
         r=self.client.post(reverse('simulation:index'),{'extra':1,'action':'apply'}); self.assertEqual(r.status_code,200); self.assertEqual(DateOverride.objects.count(),0)
     def test_historical_read_only(self):
         r=self.client.post(reverse('simulation:historical',args=[self.plan.pk]),{'extra':2}); self.assertEqual(r.status_code,200); self.assertEqual(StudyPlan.objects.count(),1)
+
+    def test_preview_shows_daily_plan(self):
+        response=self.client.post(reverse('simulation:index'),{'extra':-1,'action':'preview'})
+        self.assertEqual(len(response.context['alternative_days']),14)
+        self.assertTrue(all(not day['tasks'] for day in response.context['alternative_days']))
+        self.assertEqual(StudyPlan.objects.count(),1)

@@ -151,8 +151,12 @@ msgstr "Girişe Dön"
 msgid "Check Your Email"
 msgstr "E-postanı Kontrol Et"
 
-msgid "If an account exists with this email address, a password reset link will be sent."
-msgstr "Bu e-posta adresine ait bir hesap varsa parola sıfırlama bağlantısı gönderilecektir."
+msgid ""
+"If an account exists with this email address, a password reset link will "
+"be sent."
+msgstr ""
+"Bu e-posta adresine ait bir hesap varsa parola sıfırlama bağlantısı "
+"gönderilecektir."
 
 msgid "Create a New Password"
 msgstr "Yeni Parola Oluştur"
@@ -230,7 +234,7 @@ msgid "Time pressure"
 msgstr "Zaman baskısı"
 
 msgid "Competition for study capacity"
-msgstr "Derslerin ortak kapasiteyi paylaşması"
+msgstr "Diğer derslerin çalışma kapasitesine etkisi"
 
 msgid "Competition"
 msgstr "Kapasite paylaşımı"
@@ -239,7 +243,7 @@ msgid "days"
 msgstr "gün"
 
 msgid "Unscheduled work (lecture percentage points)"
-msgstr "Planlanamayan iş (lecture yüzde puanı)"
+msgstr "Plana sığmayan çalışma (100 puan = 1 tam not)"
 
 msgid "Add lecture notes for a meaningful analysis."
 msgstr "Anlamlı bir analiz için ders notu ekle."
@@ -272,14 +276,18 @@ msgid "Academic Disaster"
 msgstr "Akademik Felaket"
 
 msgid ""
-"Compare an alternative plan without changing your real plan. Changes apply to the next 14 days "
-"only."
+"Compare an alternative plan without changing your real plan. Changes "
+"apply to the next 14 days only."
 msgstr ""
-"Gerçek planını değiştirmeden alternatif bir planı karşılaştır. Değişiklikler yalnızca önümüzdeki "
-"14 güne uygulanır."
+"Gerçek planını değiştirmeden alternatif bir planı karşılaştır. "
+"Değişiklikler yalnızca önümüzdeki 14 güne uygulanır."
 
-msgid "Leave weekday fields blank to keep the usual limits. A zero makes that day a day off."
-msgstr "Normal sınırları korumak için hafta günü alanlarını boş bırak. Sıfır, o günü dinlenme günü yapar."
+msgid ""
+"Leave weekday fields blank to keep the usual limits. A zero makes that "
+"day a day off."
+msgstr ""
+"Normal sınırları korumak için hafta günü alanlarını boş bırak. Sıfır, o "
+"günü dinlenme günü yapar."
 
 msgid "Compare"
 msgstr "Karşılaştır"
@@ -291,7 +299,7 @@ msgid "Comparison"
 msgstr "Karşılaştırma"
 
 msgid "Unscheduled lecture equivalents"
-msgstr "Planlanamayan ders notu eşdeğeri"
+msgstr "Plana sığmayan not miktarı"
 
 msgid "Exam"
 msgstr "Sınav"
@@ -661,4 +669,122 @@ msgstr "Tekrar ve pratik"
 
 msgid "Time data is incomplete; time fit cannot be fully checked."
 msgstr "Süre bilgileri eksik; zaman sınırına uyum tamamen doğrulanamıyor."
+
+msgid ""
+"A positive number adds capacity to each study day; a negative number "
+"reduces it. Rest days stay unchanged unless you set them explicitly."
+msgstr ""
+"Pozitif sayı çalışma günlerindeki kapasiteyi artırır, negatif sayı "
+"azaltır. Dinlenme günleri ayrıca değiştirilmedikçe aynı kalır."
+
+msgid "Weekly capacity"
+msgstr "Haftalık kapasite"
+
+msgid "Scenario results"
+msgstr "Senaryo sonuçları"
+
+msgid "Your real plan has not changed."
+msgstr "Gerçek çalışma planın henüz değişmedi."
+
+#, python-format
+msgid "Your risk increases by %(change)s points."
+msgstr "Risk puanın %(change)s puan artıyor."
+
+#, python-format
+msgid "Your risk decreases by %(change)s points."
+msgstr "Risk puanın %(change)s puan azalıyor."
+
+msgid "Your risk stays the same."
+msgstr "Risk puanın değişmiyor."
+
+msgid "Work before the exam"
+msgstr "Sınava kadar yapılacak çalışma"
+
+msgid "Notes planned for completion"
+msgstr "Planlanan ders notu miktarı"
+
+msgid "Notes that will not fit"
+msgstr "Yetişmeyecek ders notu miktarı"
+
+msgid "This scenario leaves more work unfinished before the exam."
+msgstr "Bu senaryoda sınava kadar daha fazla iş yarım kalıyor."
+
+msgid "This scenario helps you finish more work before the exam."
+msgstr "Bu senaryo sınava kadar daha fazla not bitirmene yardımcı oluyor."
+
+msgid "The amount of unfinished exam work stays the same."
+msgstr "Sınava kadar yetişmeyecek çalışma miktarı değişmiyor."
+
+msgid ""
+"One whole note counts as 1; half a note counts as 0.5. These are "
+"estimates, not guarantees."
+msgstr ""
+"Bir tam not 1, yarım not 0,5 olarak hesaplanır. Bunlar tahmini "
+"sonuçlardır."
+
+msgid "Current planned notes"
+msgstr "Mevcut plandaki not miktarı"
+
+msgid "Alternative planned notes"
+msgstr "Alternatif plandaki not miktarı"
+
+msgid "Alternative daily plan"
+msgstr "Alternatif günlük plan"
+
+msgid "Today’s study goal"
+msgstr "Bugünkü çalışma hedefi"
+
+msgid "Planned notes"
+msgstr "Planlanan not miktarı"
+
+msgid "Completed work"
+msgstr "Tamamlanan not miktarı"
+
+msgid "Daily goal completed"
+msgstr "Günlük hedefin tamamlanma oranı"
+
+msgid "No study goal for today."
+msgstr "Bugün için çalışma hedefi yok."
+
+msgid "Study time comparison"
+msgstr "Çalışma süresi karşılaştırması"
+
+msgid "Actual time"
+msgstr "Gerçek süre"
+
+#, python-format
+msgid "You studied %(difference)s minutes longer than expected."
+msgstr "Tahmininden %(difference)s dakika daha uzun çalıştın."
+
+#, python-format
+msgid "You studied %(difference)s minutes less than expected."
+msgstr "Tahmininden %(difference)s dakika daha kısa çalıştın."
+
+msgid "Your time estimate matched your actual time."
+msgstr "Tahmini süren ile gerçek çalışma süren aynı."
+
+msgid "Use these records to improve your future estimates."
+msgstr "Sonraki süre tahminlerinde bu kayıtları dikkate al."
+
+msgid "Actual study time in minutes (optional)"
+msgstr "Gerçek çalışma süresi, dakika (isteğe bağlı)"
+
+msgid "Confirm completion"
+msgstr "Tamamlamayı onayla"
+
+msgid "Enter a study time between 1 and 1440 minutes."
+msgstr "1 ile 1440 dakika arasında bir çalışma süresi gir."
+
+msgid "Menu"
+msgstr "Menü"
+
+msgid "No upcoming exams."
+msgstr "Yaklaşan sınav yok."
+
+msgid ""
+"A low score means the remaining work fits the current plan better; it "
+"does not prove that you know the material."
+msgstr ""
+"Düşük puan, kalan çalışmanın mevcut plana daha iyi sığdığını gösterir; "
+"konuyu öğrendiğini kanıtlamaz."
 

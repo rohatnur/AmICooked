@@ -73,13 +73,21 @@ def complete(request,pk):
     if task.completed: return redirect('planner:index')
     if not task.plan.active or task.date>timezone.localdate() or not task.lecture_id:
         messages.error(request,_('This task is no longer available. Update your plan.')); return redirect('planner:index')
+    from django import forms
+    time_field=forms.IntegerField(required=False,min_value=1,max_value=1440)
+    try:
+        actual_minutes=time_field.clean(request.POST.get("actual_minutes"))
+    except forms.ValidationError:
+        messages.error(request,_("Enter a study time between 1 and 1440 minutes.")); return redirect("planner:index")
     lecture=get_object_or_404(task.lecture.__class__.objects.select_for_update(),pk=task.lecture_id,course__user=request.user)
     previous=lecture.progress
     if lecture.page_count:
         lecture.completed_pages=max(lecture.completed_pages,(task.target_progress*lecture.page_count+99)//100)
     else: lecture.progress=max(lecture.progress,task.target_progress)
     lecture.save()
-    record_progress(lecture,previous)
+    session=record_progress(lecture,previous)
+    if session and actual_minutes is not None:
+        session.actual_minutes=actual_minutes; session.save(update_fields=["actual_minutes"])
     task.completed=True; task.completed_at=timezone.now(); task.save()
     refresh_badges(request.user)
     generate(request.user)

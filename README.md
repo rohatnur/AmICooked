@@ -63,3 +63,6 @@ The standalone algorithm tests do not require Django. The Django tests include e
 For real password reset email, set `EMAIL_HOST`, `EMAIL_PORT` (default 587), `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` and `DEFAULT_FROM_EMAIL` using an approved mail service. In local development reset emails go to the console. In production without mail credentials, email is not delivered; a mail service must be configured and tested before calling password recovery live-ready. SMTP network access depends on the host. Never share reset tokens or mail passwords.
 
 Before final submission: test the actual deployed app with separate users, test database persistence, verify email, take screenshots, and update the academic reports using actual results. Deployment, PostgreSQL integration and real email delivery cannot be confirmed from a source-only ZIP.
+
+## V3 usability update
+Scenario comparison, optional actual study minutes at task completion, clearer Reality Check, badge progress, mobile navigation and localized countdowns. No schema changes. Run `python manage.py collectstatic --noinput` and `python manage.py test` after updating. The 16 standalone algorithm tests passed in the build environment; Django was unavailable there, so the expanded Django suite needs local verification. The previously verified source had 58 passing tests; three new integration tests were added.

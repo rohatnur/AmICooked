@@ -15,7 +15,10 @@ def index(request):
     goal=DailyGoal.objects.filter(user=request.user,date=timezone.localdate()).first()
     timed=[s for s in sessions if s.actual_minutes is not None and s.estimated_minutes is not None]
     rows,suggestion=reality(request.user)
-    return render(request,'progress/index.html',{'sessions':sessions,'actual':actual,'planned':goal.units/100 if goal else 0,'estimated':sum(s.estimated_minutes for s in timed),'minutes':sum(s.actual_minutes for s in timed),'timed_count':len(timed),'rows':rows,'suggestion':suggestion})
+    planned=goal.units/100 if goal else 0
+    estimated=sum(s.estimated_minutes for s in timed); minutes=sum(s.actual_minutes for s in timed)
+    completion=round(actual/planned*100) if planned else None
+    return render(request,'progress/index.html',{'sessions':sessions,'actual':actual,'planned':goal.units/100 if goal else 0,'estimated':sum(s.estimated_minutes for s in timed),'minutes':sum(s.actual_minutes for s in timed),'timed_count':len(timed),'rows':rows,'suggestion':suggestion,'completion':completion,'difference':abs(minutes-estimated)})
 @login_required
 def edit(request,pk):
     session=get_object_or_404(StudySession,pk=pk,user=request.user)

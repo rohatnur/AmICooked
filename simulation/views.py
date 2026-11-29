@@ -28,7 +28,7 @@ def fingerprint(user,base,mins):
 @transaction.atomic
 def index(request):
     form=ScenarioForm(request.POST if request.method=='POST' else None,user=request.user)
-    rows=[]; comparison=None; course_rows=[]; token=''
+    rows=[]; comparison=None; course_rows=[]; token=''; alternative_days=[]
     if request.method=='POST' and form.is_valid():
         get_user_model().objects.select_for_update().get(pk=request.user.pk)
         extra=form.cleaned_data['extra']; priority=form.cleaned_data['priority']; base=capacities(request.user); mins=minute_limits(request.user)
@@ -42,7 +42,14 @@ def index(request):
         p=priority.pk if priority else active_priority(request.user)
         old,remaining=preview(request.user); new,new_remaining=preview(request.user,capacity,p)
         comparison=(sum(remaining.values())/100,sum(new_remaining.values())/100)
-        for exam in Exam.objects.filter(course__user=request.user,exam_datetime__gt=timezone.now()): rows.append((exam,evaluate(exam,old),evaluate(exam,new,capacity)))
+        for exam in Exam.objects.filter(course__user=request.user,exam_datetime__gt=timezone.now()):
+            before,after=evaluate(exam,old),evaluate(exam,new,capacity)
+            delta=after['score']-before['score'] if before['score'] is not None and after['score'] is not None else None
+            rows.append(dict(exam=exam,old=before,new=after,delta=delta,change=abs(delta) if delta is not None else 0,old_gap=before['unplanned']/100,new_gap=after['unplanned']/100,old_done=before['assigned']/100,new_done=after['assigned']/100))
+        labels={n['id']:n for n in inputs(request.user)}
+        for i in range(14):
+            day=today+timedelta(days=i)
+            alternative_days.append(dict(date=day,capacity=capacity(day),tasks=[dict(t,label=labels[t['lecture_id']]['course_label']+' · '+labels[t['lecture_id']]['lecture_label']) for t in new if t['date']==day]))
         for course in Course.objects.filter(user=request.user):
             ids=set(course.lecture_notes.values_list('pk',flat=True))
             course_rows.append((course,sum(t['units'] for t in old if t['lecture_id'] in ids and t['date']<today+timedelta(days=14))/100,sum(t['units'] for t in new if t['lecture_id'] in ids and t['date']<today+timedelta(days=14))/100))
@@ -58,7 +65,7 @@ def index(request):
                 generate(request.user,priority=p)
                 return redirect('planner:index')
             messages.warning(request,_('The inputs changed. Review the new comparison before applying.'))
-    return render(request,'simulation/index.html',{'form':form,'rows':rows,'comparison':comparison,'course_rows':course_rows,'preview_token':token})
+    return render(request,'simulation/index.html',{'form':form,'rows':rows,'comparison':comparison,'course_rows':course_rows,'preview_token':token,'alternative_days':alternative_days})
 
 @login_required
 def historical(request,pk):

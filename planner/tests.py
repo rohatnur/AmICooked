@@ -28,3 +28,14 @@ class PlannerTests(TestCase):
         plan,_=generate(self.user); self.lecture.delete(); task=plan.tasks.first(); self.assertIsNone(task.lecture_id); self.assertEqual(task.lecture_label,'Lecture 1')
     def test_planner_page(self):
         generate(self.user); self.assertContains(self.client.get(reverse('planner:index')),'Lecture 1')
+
+    def test_complete_with_actual_minutes(self):
+        plan,_=generate(self.user)
+        self.client.post(reverse('planner:complete',args=[plan.tasks.first().pk]),{'actual_minutes':80})
+        self.assertEqual(StudySession.objects.get(user=self.user).actual_minutes,80)
+
+    def test_invalid_actual_minutes_does_not_complete(self):
+        plan,_=generate(self.user)
+        self.client.post(reverse('planner:complete',args=[plan.tasks.first().pk]),{'actual_minutes':-1})
+        self.lecture.refresh_from_db()
+        self.assertEqual(self.lecture.progress,0)
