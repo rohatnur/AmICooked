@@ -28,7 +28,7 @@ def streak(user):
 def refresh_badges(user):
     count=LectureNote.objects.filter(course__user=user,progress=100).count()
     high={}; comeback=False
-    for a in Analysis.objects.filter(user=user,exam__isnull=False).order_by('created_at'):
+    for a in Analysis.objects.filter(user=user,exam__isnull=False).order_by('created_at','pk'):
         key=(a.exam_id,a.rule_version)
         if high.get(key,a.score)-a.score>=20: comeback=True
         high[key]=max(high.get(key,0),a.score)

@@ -364,6 +364,9 @@ msgstr "Çalışma sınırlarını belirlerken bunu rehber olarak kullan."
 msgid "Set capacity"
 msgstr "Çalışma Düzenini Ayarla"
 
+msgid "Set Study Routine"
+msgstr "Çalışma Düzenini Ayarla"
+
 msgid "At least three past study days are needed for a suggestion."
 msgstr "Öneri için en az üç geçmiş çalışma günü gerekir."
 
@@ -1050,3 +1053,6 @@ msgstr "Sınavdan önce yetişmeyecek sınav kapsamı"
 
 msgid "Minimum risk due to missing the deadline"
 msgstr "Yetişmeyen konular nedeniyle en düşük risk puanı"
+
+msgid "Delete Exam"
+msgstr "Sınavı Sil"

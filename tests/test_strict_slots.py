@@ -11,7 +11,7 @@ def note(i, remaining=100, deadline=None, **extra):
 class StrictSlotsTests(unittest.TestCase):
     def test_reported_five_note_problem(self):
         notes=[note(1),note(2,36,5),note(3,100,5),note(4,38,7),note(5,100,7)]
-        tasks,left=allocate(notes,DAYS,lambda d:3)
+        tasks,left=allocate(notes,DAYS,lambda d:3,rule="1.5")
         self.assertEqual(len([t for t in tasks if t['date']==DAYS[0]]),3)
         self.assertTrue(all(not x for x in left.values()))
     def test_partial_note_consumes_full_slot(self):

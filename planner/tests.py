@@ -182,7 +182,9 @@ class V9PlannerIntegrationTests(TestCase):
         self.assertContains(self.client.get(reverse('progress:index')),'1 page')
 
     def test_goal_updates_when_daily_capacity_changes(self):
+        from exams.models import Exam
         for i in range(3): LectureNote.objects.create(course=self.course,title=f'Lecture {i}')
+        Exam.objects.create(course=self.course,title='Tomorrow',exam_datetime=timezone.now()+timedelta(days=1))
         plan,_=generate(self.user)
         self.client.post(reverse('planner:complete',args=[plan.tasks.first().pk]))
         self.client.post(reverse('planner:override'),{'date':timezone.localdate().isoformat(),'capacity':3,'minutes':''})
@@ -198,7 +200,9 @@ class V9PlannerIntegrationTests(TestCase):
         self.assertEqual(StudySession.objects.filter(user=self.user).count(),1)
 
     def test_automatic_replan_preserves_target_for_reality_check(self):
+        from exams.models import Exam
         for i in range(2): LectureNote.objects.create(course=self.course,title=f'Lecture {i}',estimated_minutes=60)
+        Exam.objects.create(course=self.course,title='Tomorrow',exam_datetime=timezone.now()+timedelta(days=1))
         WeeklyAvailability.objects.filter(user=self.user).update(minutes=120)
         plan,_=generate(self.user)
         self.client.post(reverse('planner:complete',args=[plan.tasks.first().pk]),{'actual_minutes':120})

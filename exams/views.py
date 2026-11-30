@@ -9,6 +9,9 @@ from planner.services import generate
 
 def refresh_plan(user):
     if StudyPlan.objects.filter(user=user,active=True).exists(): generate(user)
+    else:
+        from analysis.services import refresh_risks
+        refresh_risks(user)
 @login_required
 def index(request):
     exams=Exam.objects.filter(course__user=request.user).order_by('exam_datetime')
@@ -26,12 +29,14 @@ def edit(request,pk=None):
         initial['course']=source_course
     form=ExamForm(request.POST if request.method=='POST' else None,user=request.user,instance=exam,initial=initial)
     if request.method=='POST' and form.is_valid():
+        from analysis.services import ensure_risk_baseline
+        ensure_risk_baseline(request.user)
         saved = form.save()
         refresh_plan(request.user)
         if source_course and saved.course_id == source_course.pk:
             return redirect('courses:course_detail', pk=source_course.pk)
         return redirect('exams:index')
-    return render(request,'shared/form.html',{'form':form,'title':_('Edit Exam') if pk else _('Add Exam'),'back':'exams:index','back_course':source_course})
+    return render(request,'shared/form.html',{'form':form,'title':_('Edit Exam') if pk else _('Add Exam'),'back':'exams:index','back_course':source_course,'delete_exam':exam})
 @login_required
 def delete(request,pk):
     exam=get_object_or_404(Exam,pk=pk,course__user=request.user)

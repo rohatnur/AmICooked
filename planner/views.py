@@ -10,10 +10,9 @@ from datetime import timedelta
 from courses.models import Course
 from .models import WeeklyAvailability,DateOverride,StudyPlan,PlanTask,DailyGoal
 from .forms import WeeklyForm,OverrideForm
-from .presentation import describe_stored_tasks
+from .presentation import describe_stored_tasks,group_completed_sessions,calendar_rows
 from .services import generate,preview,ensure_current,capacities,minute_limits,VISIBLE_DAYS,active_priority
 from progress.services import record_progress
-from achievements.services import refresh_badges
 
 def cleanup_expired_overrides(user):
     DateOverride.objects.filter(user=user, date__lt=timezone.localdate()).delete()
@@ -31,7 +30,7 @@ def index(request):
     tasks=list(plan.tasks.select_related('lecture__course').order_by('date','pk')) if plan else []
     describe_stored_tasks(tasks,plan)
     from progress.models import StudySession
-    completed_today=list(StudySession.objects.filter(user=request.user,date=today).order_by("pk"))
+    completed_today=group_completed_sessions(StudySession.objects.filter(user=request.user,date=today).order_by("pk"))
     cap=capacities(request.user); mins=minute_limits(request.user)
     from exams.models import Exam
     deadlines={}
@@ -45,9 +44,9 @@ def index(request):
     calendar=[]
     for i in range(VISIBLE_DAYS):
         day=today+timedelta(days=i)
-        day_tasks=[t for t in tasks if t.date==day and not t.completed]
+        day_tasks=[t for t in tasks if t.date==day]
         sessions=completed_today if i==0 else []
-        calendar.append({'date':day,'capacity':cap(day),'minutes':mins(day),'tasks':day_tasks,'sessions':sessions,'load':len({(t.lecture_id,) if t.lecture_id is not None else (None,t.course_label,t.lecture_label) for t in day_tasks} | {(s.lecture_id,) if s.lecture_id is not None else (None,s.course_label,s.lecture_label) for s in sessions})})
+        calendar.append({'date':day,'capacity':cap(day),'minutes':mins(day),'tasks':day_tasks,'sessions':sessions,'rows':calendar_rows(day_tasks,sessions),'load':len({(t.lecture_id,) if t.lecture_id is not None else (None,t.course_label,t.lecture_label) for t in day_tasks} | {(s.lecture_id,) if s.lecture_id is not None else (None,s.course_label,s.lecture_label) for s in sessions})})
     forecast_tasks,remaining=preview(request.user)
     from analysis.services import upcoming_results
     exam_gaps=[(exam,result) for exam,result in upcoming_results(request.user,forecast_tasks) if result["unplanned"]]
@@ -60,6 +59,8 @@ def availability(request):
     form=WeeklyForm(request.POST if request.method=='POST' else None,initial=initial_week(request.user))
     if request.method=='POST' and form.is_valid():
         with transaction.atomic():
+            from analysis.services import ensure_risk_baseline
+            ensure_risk_baseline(request.user)
             for i in range(7): WeeklyAvailability.objects.update_or_create(user=request.user,weekday=i,defaults={'capacity':form.cleaned_data[f'day{i}'],'minutes':form.cleaned_data[f'minutes{i}']})
             generate(request.user,revise_goal=True)
         return redirect('planner:index')
@@ -72,6 +73,8 @@ def override(request):
     cleanup_expired_overrides(request.user)
     form=OverrideForm(request.POST)
     if form.is_valid():
+        from analysis.services import ensure_risk_baseline
+        ensure_risk_baseline(request.user)
         DateOverride.objects.update_or_create(user=request.user,date=form.cleaned_data['date'],defaults={'capacity':form.cleaned_data['capacity'],'minutes':form.cleaned_data['minutes']})
         generate(request.user,revise_goal=True); return redirect('planner:index')
     return render(request,'planner/availability.html',{'form':WeeklyForm(initial=initial_week(request.user)),'override_form':form,'overrides':DateOverride.objects.filter(user=request.user),'priority_courses':Course.objects.filter(user=request.user).order_by('name'),'priority_id':active_priority(request.user)})
@@ -80,7 +83,10 @@ def override(request):
 @require_POST
 @transaction.atomic
 def remove_override(request,pk):
-    get_object_or_404(DateOverride,pk=pk,user=request.user).delete(); generate(request.user,revise_goal=True); return redirect('planner:index')
+    item=get_object_or_404(DateOverride,pk=pk,user=request.user)
+    from analysis.services import ensure_risk_baseline
+    ensure_risk_baseline(request.user)
+    item.delete(); generate(request.user,revise_goal=True); return redirect('planner:index')
 
 @login_required
 @require_POST
@@ -94,8 +100,12 @@ def regenerate(request):
         except (forms.ValidationError, ValueError, OverflowError):
             messages.error(request,_('Choose one of your own courses.'))
             return redirect('planner:index')
+        from analysis.services import ensure_risk_baseline
+        ensure_risk_baseline(request.user)
         generate(request.user,priority=course.pk if course else 0,revise_goal=True)
     else:
+        from analysis.services import ensure_risk_baseline
+        ensure_risk_baseline(request.user)
         generate(request.user,revise_goal=True)
     return redirect('planner:index')
 
@@ -120,6 +130,8 @@ def complete(request,pk):
     previous_pages, previous_page_count = lecture.completed_pages, lecture.page_count
     if previous < task.target_progress-task.units:
         messages.error(request,_("Complete the earlier part of this note first.")); return redirect(target)
+    from analysis.services import ensure_risk_baseline,refresh_risks
+    ensure_risk_baseline(request.user)
     if lecture.page_count:
         lecture.completed_pages=max(lecture.completed_pages,(task.target_progress*lecture.page_count+99)//100)
     else: lecture.progress=max(lecture.progress,task.target_progress)
@@ -128,8 +140,7 @@ def complete(request,pk):
     if session and actual_minutes is not None:
         session.actual_minutes=actual_minutes; session.save(update_fields=["actual_minutes"])
     task.completed=True; task.completed_at=timezone.now(); task.save()
-    refresh_badges(request.user)
-    generate(request.user)
+    refresh_risks(request.user)
     from humor.services import daily_message
     from django.utils.translation import get_language
     from progress.models import StudySession

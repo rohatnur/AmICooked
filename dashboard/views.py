@@ -6,7 +6,7 @@ from planner.models import PlanTask,DailyGoal,StudyPlan
 from planner.services import ensure_current
 from planner.presentation import describe_stored_tasks
 from progress.models import StudySession
-from analysis.services import upcoming_results
+from analysis.services import upcoming_results,record_risk
 from achievements.services import streak,refresh_badges
 from humor.services import message_for,daily_message
 from django.utils.translation import get_language
@@ -23,5 +23,7 @@ def home(request):
     done=tasks.filter(completed=True).count()
     tasks=describe_stored_tasks(list(tasks),plan)
     actual=sum(StudySession.objects.filter(user=user,date=today).values_list('units',flat=True)); goal=DailyGoal.objects.filter(user=user,date=today).first()
+    for exam,risk in risk_rows:
+        record_risk(user,exam,risk)
     refresh_badges(user)
     return render(request,'dashboard/index.html',{'courses':Course.objects.filter(user=user),'notes_count':notes.count(),'completed':notes.filter(progress=100).count(),'exams':exams[:5],'urgent':urgent,'riskiest':riskiest,'risk_rows':risk_rows,'setup':setup,'result':result,'tasks':tasks,'done':done,'daily_actual':actual/100,'daily_percent':min(100,round(actual*100/goal.units)) if goal and goal.units else 0,'overall_percent':round(sum(notes.values_list('progress',flat=True))/max(1,notes.count())), 'daily_joke':daily_message(user,today,actual,goal.units if goal else 0,get_language()),'daily_goal':goal.units/100 if goal else 0,'streak':streak(user),'joke':message_for(user,riskiest,result,get_language()) if riskiest and result and result['score'] is not None else ''})

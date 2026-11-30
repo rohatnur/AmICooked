@@ -12,6 +12,9 @@ from planner.services import generate
 
 def refresh_plan(user):
     if StudyPlan.objects.filter(user=user,active=True).exists(): generate(user)
+    else:
+        from analysis.services import refresh_risks
+        refresh_risks(user)
 
 
 @login_required
@@ -155,6 +158,8 @@ def lecture_update(request, pk):
         )
 
         if form.is_valid():
+            from analysis.services import ensure_risk_baseline
+            ensure_risk_baseline(request.user)
             form.save()
             record_progress(lecture,previous,previous_pages,previous_page_count)
             refresh_badges(request.user)
@@ -236,6 +241,8 @@ def lecture_progress(request, pk):
         return redirect('courses:course_detail', pk=lecture.course_id)
     previous = lecture.progress
     previous_pages, previous_page_count = lecture.completed_pages, lecture.page_count
+    from analysis.services import ensure_risk_baseline
+    ensure_risk_baseline(request.user)
     if lecture.page_count:
         lecture.completed_pages = amount
     else:

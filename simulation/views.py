@@ -80,6 +80,8 @@ def index(request):
             try: valid=signing.loads(request.POST.get('preview_token',''),salt='study-scenario',max_age=3600)==payload
             except signing.BadSignature: valid=False
             if valid:
+                from analysis.services import ensure_risk_baseline
+                ensure_risk_baseline(request.user,old)
                 for i in range(14):
                     day=today+timedelta(days=i)
                     if capacity(day)!=base(day) or scenario_minutes(day)!=mins(day): DateOverride.objects.update_or_create(user=request.user,date=day,defaults={'capacity':capacity(day),'minutes':scenario_minutes(day)})

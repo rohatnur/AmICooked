@@ -2,13 +2,27 @@
 from datetime import timedelta
 
 
-def allocate(notes, days, capacity, minutes=None, rule="1.5"):
+def allocate(notes, days, capacity, minutes=None, rule="1.6"):
     """Return a deterministic plan, remaining work, and never exceed daily budgets.
 
     Exam day is excluded from preparation for that exam. Once a deadline passes,
     an unfinished note can return to normal study or serve a later exam.
     Optional estimated minutes are charged proportionally, rounded up.
     """
+    if rule == "1.6":
+        notes, days = list(notes), list(days)
+        tasks, remaining = balanced_allocate(notes, days, capacity, minutes, modern=True, strict_slots=True, paced=True)
+        # Pacing must never sacrifice feasibility. If the paced run has a
+        # deadline or horizon gap, compare against the exact previous 1.5
+        # engine. Use that work-conserving run only if it fits more work or
+        # protects an individual exam note deadline better.
+        gaps = deadline_gaps(notes, tasks)
+        if any(remaining.values()) or any(gaps.values()):
+            reference, ref_remaining = balanced_allocate(notes, days, capacity, minutes, modern=True, strict_slots=True)
+            ref_gaps = deadline_gaps(notes, reference)
+            if sum(ref_remaining.values()) < sum(remaining.values()) or any(ref_gaps[k] < gap for k,gap in gaps.items()):
+                return reference, ref_remaining
+        return tasks, remaining
     if rule in ("1.3", "1.4", "1.5"):
         return balanced_allocate(notes, days, capacity, minutes, modern=rule != "1.3", strict_slots=rule == "1.5")
     remaining = {n['id']: n['remaining'] for n in notes}
@@ -144,7 +158,17 @@ def risk_factors(note_count, remaining, assigned, free_units, rule=RISK_RULE):
     }
 
 
-CURRENT_RULE = '1.5'
+CURRENT_RULE = '1.6'
+
+
+def deadline_gaps(notes, tasks):
+    """Per-note deadline deficits, including shared notes and partial work."""
+    from collections import defaultdict
+    by_note=defaultdict(list)
+    for task in tasks:
+        by_note[task['lecture_id']].append(task)
+    return {(n['id'], deadline): max(0, n['remaining']-sum(t['units'] for t in by_note[n['id']] if t['date']<deadline))
+            for n in notes for deadline in n.get('deadlines', [n['deadline']] if n.get('deadline') else [])}
 
 
 def task_page_range(note, target, units):
@@ -168,7 +192,7 @@ def task_page_range(note, target, units):
     return {'first_page': previous + 1, 'last_page': end, 'pages_to_study': end - previous}
 
 
-def balanced_allocate(notes, days, capacity, minutes=None, modern=False, strict_slots=False):
+def balanced_allocate(notes, days, capacity, minutes=None, modern=False, strict_slots=False, paced=False):
     """Deadline-aware, work-conserving when necessary, balanced otherwise.
 
     A forward earliest-deadline feasibility forecast protects exam work before
@@ -282,6 +306,31 @@ def balanced_allocate(notes, days, capacity, minutes=None, modern=False, strict_
                 gaps[deadline] = sum(work[n['id']] for n in notes if deadline in deadlines[n['id']])
         return gaps
 
+    def daily_target(index):
+        # Spread outstanding work across the current seven-day planning window.
+        # Recompute as work is assigned; low-capacity and rest days cannot be
+        # counted as interchangeable unlimited study days.
+        if not paced:
+            return caps[index]
+        end = min(len(days), (index // 7 + 1) * 7)
+        available = [caps[j] // 100 for j in range(index, end)
+                     if caps[j] > 0 and times[j] != 0]
+        if not available:
+            return 0
+        demand = sum(bool(rem[n['id']]) for n in notes)
+        # A time-sliced note may consume multiple slots. Account for this
+        # conservatively without imposing a minute limit on unlimited days.
+        if all(times[j] is not None for j in range(index, end) if caps[j] > 0 and times[j] != 0):
+            largest = max(times[j] for j in range(index, end) if caps[j] > 0 and times[j] != 0)
+            demand = sum(max(1, (cost(n,rem[n['id']],rem[n['id']])+largest-1)//largest)
+                         for n in notes if rem[n['id']])
+        # Water-fill: a low-capacity day does not force work into an
+        # unavailable slot. If work exceeds the week, use the full capacity.
+        target = 1
+        while target < max(available) and sum(min(x,target) for x in available) < demand:
+            target += 1
+        return min(caps[index], target * 100)
+
     for i, day in enumerate(days):
         budget, time = caps[i], times[i]
         if not budget or time == 0:
@@ -290,7 +339,16 @@ def balanced_allocate(notes, days, capacity, minutes=None, modern=False, strict_
         day_exam = 0
         day_normal = 0
         current_course = None
+        target_budget = daily_target(i)
         while budget and time != 0:
+            if paced and caps[i]-budget >= target_budget:
+                # Stop at the balanced target unless doing so would worsen
+                # an exam deadline relative to using today's full remaining
+                # capacity. Keep the original V8 EDF feasibility guard.
+                baseline_now = forecast(i, rem, budget, time)
+                deferred = forecast(i, rem, 0, time)
+                if not any(deferred.get(d,0)>gap for d,gap in baseline_now.items()):
+                    break
             eligible = [n for n in notes if rem[n['id']] and n['id'] not in studied and day not in deadlines[n['id']] and fit(n,rem[n['id']],budget,time)]
             exams = [n for n in eligible if due(n,day)]
             regular = [n for n in eligible if not due(n,day)]

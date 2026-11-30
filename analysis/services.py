@@ -10,7 +10,7 @@ def evaluate(exam, tasks=None, capacity=None, minutes=None):
     today=timezone.localdate(); deadline=timezone.localtime(exam.exam_datetime).date()
     days=max(0,(deadline-today).days)
     cap=capacity or capacities(exam.course.user)
-    if tasks is None: tasks,_=preview(exam.course.user,capacity=cap,minutes=minutes)
+    if tasks is None: tasks,_=preview(exam.course.user,capacity=capacity,minutes=minutes)
     ids={n.pk for n in notes}
     assigned=sum(t['units'] for t in tasks if t['lecture_id'] in ids and t['date']<deadline)
     free=sum(cap(today+timedelta(days=i))*100 for i in range(min(MAX_HORIZON,days)))
@@ -82,3 +82,37 @@ def recovery(user, exam, rows):
                 result=check(extra,extra_minutes)
                 if result: return result
     return None
+
+
+def record_risk(user, exam, result):
+    """Persist changed real scores only, never hypothetical scenario results."""
+    from .models import Analysis
+    from humor.services import stable_key
+    if result['score'] is None:
+        return
+    last=Analysis.objects.filter(user=user,exam=exam,rule_version=result['rule']).order_by('-created_at','-pk').first()
+    if last is None or last.score != result['score']:
+        Analysis.objects.create(user=user,exam=exam,exam_label=str(exam),exam_datetime=exam.exam_datetime,score=result['score'],rule_version=result['rule'],breakdown=result,joke_key=stable_key(user.pk,exam.pk,result))
+        return True
+
+
+def refresh_risks(user, tasks=None):
+    """Update all real upcoming exam scores and badges after a real change."""
+    from achievements.services import refresh_badges
+    for exam,result in upcoming_results(user,tasks):
+        record_risk(user,exam,result)
+    refresh_badges(user)
+
+
+def ensure_risk_baseline(user, tasks=None):
+    """Capture the initial real risk before a mutation, when not recorded yet."""
+    from .models import Analysis
+    from exams.models import Exam
+    known=Analysis.objects.filter(user=user,rule_version=RISK_RULE,exam__isnull=False).values('exam_id')
+    exams=list(Exam.objects.filter(course__user=user,exam_datetime__gt=timezone.now()).exclude(pk__in=known))
+    if not exams:
+        return
+    if tasks is None:
+        tasks,_=preview(user)
+    for exam in exams:
+        record_risk(user,exam,evaluate(exam,tasks))

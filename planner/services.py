@@ -60,8 +60,27 @@ def spent_minutes(user,day):
         return (60*s.units+99)//100
     return sum(used(s) for s in StudySession.objects.filter(user=user,date=day))
 
-def preview(user, capacity=None, priority=None, horizon=None, minutes=None):
-    today=timezone.localdate(); priority=active_priority(user) if priority is None else priority
+def preview(user, capacity=None, priority=None, horizon=None, minutes=None, *, fresh=False):
+    today=timezone.localdate()
+    # Ordinary reads show the saved plan, not a new distribution after each
+    # completion. Explicit regeneration and scenarios still use the engine.
+    if not fresh and capacity is None and priority is None and horizon is None and minutes is None:
+        plan=StudyPlan.objects.filter(user=user,active=True).first()
+        if (plan and plan.snapshot.get('start')==today.isoformat()
+                and plan.snapshot.get('rule')==CURRENT_RULE and 'forecast_tasks' in plan.snapshot):
+            completed=set(plan.tasks.filter(completed=True).values_list('date','lecture_id'))
+            remaining={n['id']:n['remaining'] for n in inputs(user)}
+            tasks=[]
+            for row in plan.snapshot['forecast_tasks']:
+                day=date.fromisoformat(row['date']); key=(day,row['lecture_id'])
+                if key in completed or not remaining.get(row['lecture_id']):
+                    continue
+                amount=min(row['units'],remaining[row['lecture_id']])
+                if amount:
+                    tasks.append(dict(row,date=day,units=amount,target_progress=100-remaining[row['lecture_id']]+amount))
+                    remaining[row['lecture_id']]-=amount
+            return tasks,remaining
+    priority=active_priority(user) if priority is None else priority
     notes=inputs(user,today,priority); horizon=horizon_for(user) if horizon is None else max(0,min(MAX_HORIZON,horizon))
     days=[today+timedelta(days=i) for i in range(horizon)]
     base=capacity or capacities(user); today_left=remaining_today(user,base)
@@ -78,10 +97,11 @@ def preview(user, capacity=None, priority=None, horizon=None, minutes=None):
 def generate(user, capacity=None, priority=None, revise_goal=False):
     get_user_model().objects.select_for_update().get(pk=user.pk)
     if priority is None: priority=active_priority(user)
-    tasks,remaining=preview(user,capacity,priority)
+    tasks,remaining=preview(user,capacity,priority,fresh=True)
     today=timezone.localdate(); notes={n['id']:n for n in inputs(user,priority=priority)}
     cap=capacity or capacities(user); mins=minute_limits(user)
     snapshot={'start':today.isoformat(),'notes':[dict(n,deadlines=[d.isoformat() for d in n['deadlines']]) for n in notes.values()], 'days':[{ 'date':(today+timedelta(days=i)).isoformat(),'capacity':cap(today+timedelta(days=i)),'minutes':mins(today+timedelta(days=i))} for i in range(horizon_for(user))], 'rule':CURRENT_RULE,'daily_units':{d.isoformat():sum(t['units'] for t in tasks if t['date']==d) for d in [today+timedelta(days=i) for i in range(horizon_for(user))]}}
+    snapshot['forecast_tasks']=[dict(t,date=t['date'].isoformat()) for t in tasks]
     snapshot['task_reasons']={f"{t['date'].isoformat()}:{t['lecture_id']}":t['priority_reason'] for t in tasks if t.get('priority_reason')}
     from progress.models import StudySession
     if snapshot['days']:
@@ -109,14 +129,15 @@ def generate(user, capacity=None, priority=None, revise_goal=False):
             estimated=(estimate*t['units']+99)//100 if estimate else None
         records.append(PlanTask(plan=plan,**{k:v for k,v in t.items() if k!='priority_reason'},course_label=n['course_label'],lecture_label=n['lecture_label'],estimated_minutes=estimated))
     PlanTask.objects.bulk_create(records)
-    # Revisions initiated by the user change today’s target. Automatic
-    # re-planning after a task keeps the original target for Reality Check.
+    # Explicit revisions can change today’s target; completion never regenerates.
     from progress.models import StudySession
     new_goal=sum(t.units for t in records if t.date==today)+sum(StudySession.objects.filter(user=user,date=today).values_list("units",flat=True))
     goal,created=DailyGoal.objects.get_or_create(user=user,date=today,defaults={'units':new_goal})
     if not created and goal.units != new_goal and (revise_goal or not StudySession.objects.filter(user=user,date=today).exists()):
         goal.units=new_goal; goal.save(update_fields=['units'])
     prune_history(user)
+    from analysis.services import refresh_risks
+    refresh_risks(user,tasks)
     return plan,remaining
 
 def prune_history(user):
