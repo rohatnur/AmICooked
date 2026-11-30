@@ -140,3 +140,42 @@ class AccountsTests(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password('OrangeCloud!482'))
         self.assertIn('_auth_user_id',self.client.session)
+
+
+@override_settings(
+    EMAIL_BACKEND='accounts.email_backend.BrevoEmailBackend',
+    BREVO_API_KEY='fake-test-key',
+    BREVO_SENDER_EMAIL='sender@example.com',
+)
+class BrevoEmailTests(TestCase):
+    def test_password_reset_uses_brevo_https(self):
+        import json
+        from unittest.mock import patch
+        User.objects.create_user('brevo_test', 'recipient@example.com', 'StudyTest!729')
+        with patch('accounts.email_backend.urlopen') as send:
+            send.return_value.__enter__.return_value.status = 201
+            response = self.client.post(reverse('accounts:password_reset'), {'email': 'recipient@example.com'}, secure=True)
+        self.assertEqual(response.status_code, 302)
+        send.assert_called_once()
+        request = send.call_args.args[0]
+        payload = json.loads(request.data)
+        self.assertEqual(request.full_url, 'https://api.brevo.com/v3/smtp/email')
+        self.assertEqual(request.get_header('Api-key'), 'fake-test-key')
+        self.assertEqual(payload['sender'], {'name': 'AmICooked', 'email': 'sender@example.com'})
+        self.assertEqual(payload['to'], [{'email': 'recipient@example.com'}])
+        self.assertIn('https://testserver/accounts/reset/', payload['textContent'])
+
+    def test_unknown_email_does_not_call_api(self):
+        from unittest.mock import patch
+        with patch('accounts.email_backend.urlopen') as send:
+            response = self.client.post(reverse('accounts:password_reset'), {'email': 'unknown@example.com'})
+        self.assertEqual(response.status_code, 302)
+        send.assert_not_called()
+
+    def test_api_error_is_sanitized(self):
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        with patch('accounts.email_backend.urlopen', side_effect=HTTPError('https://api.brevo.com/v3/smtp/email', 401, 'Unauthorized', {}, None)):
+            with self.assertRaisesMessage(RuntimeError, 'HTTP 401'):
+                mail.send_mail('Subject', 'Body', 'sender@example.com', ['recipient@example.com'])
+            self.assertEqual(mail.send_mail('Subject', 'Body', 'sender@example.com', ['recipient@example.com'], fail_silently=True), 0)

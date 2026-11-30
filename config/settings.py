@@ -182,3 +182,10 @@ if not DEBUG and (os.getenv("RENDER_EXTERNAL_HOSTNAME") or os.getenv("SECURE_PRO
     CSRF_TRUSTED_ORIGINS = [x for x in os.getenv('CSRF_TRUSTED_ORIGINS','').split(',') if x]
     if os.getenv('RENDER_EXTERNAL_HOSTNAME'):
         CSRF_TRUSTED_ORIGINS.append('https://'+os.environ['RENDER_EXTERNAL_HOSTNAME'])
+
+# Optional HTTPS transactional email (works without SMTP on Render).
+BREVO_API_KEY = os.getenv('BREVO_API_KEY', '')
+BREVO_SENDER_EMAIL = os.getenv('BREVO_SENDER_EMAIL', '')
+if BREVO_API_KEY:
+    EMAIL_BACKEND = 'accounts.email_backend.BrevoEmailBackend'
+    DEFAULT_FROM_EMAIL = f'AmICooked <{BREVO_SENDER_EMAIL}>'
