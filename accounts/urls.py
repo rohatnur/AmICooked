@@ -1,11 +1,14 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
-from . import views
+from . import views, deletion, password_change
 
 app_name = 'accounts'
 
 urlpatterns = [
-    path('password-change/', auth_views.PasswordChangeView.as_view(template_name='accounts/password_change.html', success_url='/'), name='password_change'),
+    path('delete-account/', deletion.request_delete, name='delete_request'),
+    path('delete-account/confirm/<str:token>/', deletion.confirm_delete, name='delete_confirm'),
+    path('password-change/', password_change.request_change, name='password_change'),
+    path('password-change/confirm/<str:token>/', password_change.confirm_change, name='password_change_confirm'),
     path('profile/', views.profile, name='profile'),
     path('language/', views.language, name='language'),
     path('register/', views.register, name='register'),

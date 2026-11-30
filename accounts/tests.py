@@ -133,13 +133,22 @@ class AccountsTests(TestCase):
         self.assertFalse(
             default_token_generator.check_token(self.user, token)
         )
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
     def test_change_password(self):
         self.client.force_login(self.user)
-        response=self.client.post(reverse('accounts:password_change'),{'old_password':'StudyTest!729','new_password1':'OrangeCloud!482','new_password2':'OrangeCloud!482'})
-        self.assertEqual(response.status_code,302)
+        response = self.client.post(reverse('accounts:password_change'), {'old_password':'StudyTest!729','new_password1':'OrangeCloud!482','new_password2':'OrangeCloud!482'})
+        self.assertEqual(response.status_code, 302)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('StudyTest!729'))
+        self.assertEqual(len(mail.outbox), 1)
+        url = mail.outbox[0].body.splitlines()[-1].split('testserver', 1)[1]
+        self.assertEqual(self.client.get(url).status_code, 200)
+        response = self.client.post(url, {'new_password1':'OrangeCloud!482','new_password2':'OrangeCloud!482'})
+        self.assertEqual(response.status_code, 302)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password('OrangeCloud!482'))
-        self.assertIn('_auth_user_id',self.client.session)
+        self.assertIn('_auth_user_id', self.client.session)
+        self.assertEqual(self.client.post(url, {'new_password1':'AnotherStudy!482','new_password2':'AnotherStudy!482'}).status_code, 400)
 
 
 @override_settings(
