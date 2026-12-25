@@ -1,3 +1,4 @@
+from config.safety import atomic_operation
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render,redirect,get_object_or_404
@@ -9,6 +10,7 @@ from planner.services import generate,ensure_current
 from django.utils import timezone
 from django.db.models import Sum, Count
 @login_required
+@atomic_operation
 def index(request):
     ensure_current(request.user)
     sessions=StudySession.objects.filter(user=request.user).order_by('-date','-pk')
@@ -46,6 +48,7 @@ def index(request):
     page=Paginator(history,20).get_page(request.GET.get('page'))
     return render(request,'progress/index.html' ,{'comment':comment,'sessions':page,'history_page':page,'show_all':show_all,'start':start,'end':end,'chart':chart,'actual':actual,'planned':goal.units/100 if goal else 0,'estimated':estimated,'minutes':minutes,'timed_count':timed['count'],'rows':rows,'suggestion':suggestion,'completion':completion,'difference':abs(minutes-estimated)})
 @login_required
+@atomic_operation
 def edit(request,pk):
     session=get_object_or_404(StudySession,pk=pk,user=request.user)
     form=SessionForm(request.POST if request.method=='POST' else None,instance=session)

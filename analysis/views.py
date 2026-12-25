@@ -1,3 +1,4 @@
+from config.safety import atomic_operation
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render,redirect,get_object_or_404
 from django.views.decorators.http import require_POST
@@ -15,6 +16,7 @@ def index(request):
     return render(request,'analysis/index.html',{'rows':[(e,evaluate(e)) for e in exams]})
 
 @login_required
+@atomic_operation
 def detail(request,pk):
     exam=get_object_or_404(Exam,pk=pk,course__user=request.user)
     notes=[n for n in (list(exam.notes.all()) or list(exam.course.lecture_notes.all())) if n.course_id==exam.course_id]
@@ -39,6 +41,7 @@ def detail(request,pk):
 
 @login_required
 @require_POST
+@atomic_operation
 def save(request,pk):
     exam=get_object_or_404(Exam,pk=pk,course__user=request.user)
     if record_risk(request.user, exam, evaluate(exam)):

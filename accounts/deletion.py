@@ -1,4 +1,5 @@
 """Email-confirmed, authenticated account deletion (separate from password reset)."""
+from config.safety import atomic_operation, log_failure
 from django import forms
 from django.conf import settings
 from django.contrib import messages
@@ -63,7 +64,8 @@ def request_delete(request):
                 )
                 if sent != 1:
                     raise RuntimeError('Email not accepted.')
-            except Exception:
+            except Exception as exc:
+                log_failure("account_delete_email", exc)
                 # Never expose the token or provider credentials in an error message.
                 form.add_error(None, _('The confirmation email could not be sent. Please try again.'))
             else:
@@ -75,6 +77,7 @@ def request_delete(request):
 @login_required
 @never_cache
 @require_http_methods(['GET', 'POST'])
+@atomic_operation
 def confirm_delete(request, token):
     if not _valid(request.user, token):
         return render(request, 'accounts/delete_confirm.html', {'valid': False}, status=400)

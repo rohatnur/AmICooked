@@ -1,3 +1,4 @@
+from config.safety import atomic_operation
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.shortcuts import render,redirect,get_object_or_404
@@ -23,6 +24,7 @@ def initial_week(user):
     return initial
 
 @login_required
+@atomic_operation
 def index(request):
     plan=ensure_current(request.user)
     cleanup_expired_overrides(request.user)
@@ -54,6 +56,7 @@ def index(request):
     return render(request,'planner/index.html',{'plan':plan,'calendar':calendar,'priority_courses':Course.objects.filter(user=request.user).order_by('name'),'priority_id':active_priority(request.user),'form':WeeklyForm(initial=initial_week(request.user)),'override_form':OverrideForm(),'overrides':DateOverride.objects.filter(user=request.user).order_by('date'),'unplanned':sum(remaining.values())/100,'exam_gaps':exam_gaps,'unknown_time':any(t.estimated_minutes is None and mins(t.date) is not None for t in tasks),'today':today,'beyond_horizon': Exam.objects.filter(course__user=request.user,exam_datetime__gt=timezone.now()+timedelta(days=366)).exists()})
 
 @login_required
+@atomic_operation
 def availability(request):
     cleanup_expired_overrides(request.user)
     form=WeeklyForm(request.POST if request.method=='POST' else None,initial=initial_week(request.user))
@@ -68,7 +71,7 @@ def availability(request):
 
 @login_required
 @require_POST
-@transaction.atomic
+@atomic_operation
 def override(request):
     cleanup_expired_overrides(request.user)
     form=OverrideForm(request.POST)
@@ -81,7 +84,7 @@ def override(request):
 
 @login_required
 @require_POST
-@transaction.atomic
+@atomic_operation
 def remove_override(request,pk):
     item=get_object_or_404(DateOverride,pk=pk,user=request.user)
     from analysis.services import ensure_risk_baseline
@@ -90,6 +93,7 @@ def remove_override(request,pk):
 
 @login_required
 @require_POST
+@atomic_operation
 def regenerate(request):
     if 'priority' in request.POST:
         from django import forms
@@ -111,7 +115,7 @@ def regenerate(request):
 
 @login_required
 @require_POST
-@transaction.atomic
+@atomic_operation
 def complete(request,pk):
     target = 'dashboard:home' if request.POST.get('return_to') == 'dashboard' else 'planner:index'
     get_user_model().objects.select_for_update().get(pk=request.user.pk)

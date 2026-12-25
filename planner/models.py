@@ -10,6 +10,10 @@ class WeeklyAvailability(models.Model):
     minutes = models.PositiveIntegerField(null=True, blank=True, validators=[MaxValueValidator(1440)])
     class Meta:
         unique_together = ('user','weekday')
+        constraints = [
+            models.CheckConstraint(condition=models.Q(weekday__lte=6, capacity__lte=30), name="weekly_capacity_valid"),
+            models.CheckConstraint(condition=models.Q(minutes__isnull=True) | models.Q(minutes__lte=1440), name="weekly_minutes_valid"),
+        ]
 
 class DateOverride(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
@@ -18,6 +22,10 @@ class DateOverride(models.Model):
     minutes = models.PositiveIntegerField(null=True, blank=True, validators=[MaxValueValidator(1440)])
     class Meta:
         unique_together = ('user','date')
+        constraints = [
+            models.CheckConstraint(condition=models.Q(capacity__lte=30), name="override_capacity_valid"),
+            models.CheckConstraint(condition=models.Q(minutes__isnull=True) | models.Q(minutes__lte=1440), name="override_minutes_valid"),
+        ]
 
 class StudyPlan(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

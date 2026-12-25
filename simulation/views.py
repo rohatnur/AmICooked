@@ -1,3 +1,4 @@
+from config.safety import atomic_operation
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render,redirect,get_object_or_404
 from django.urls import reverse
@@ -27,7 +28,7 @@ def fingerprint(user,base,mins):
     return hashlib.sha256(json.dumps(data,sort_keys=True,default=str).encode()).hexdigest()
 
 @login_required
-@transaction.atomic
+@atomic_operation
 def index(request):
     # Only internal, authorized destinations are accepted for cancellation.
     source = request.GET.get('source', '')

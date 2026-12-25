@@ -59,6 +59,16 @@ class LectureNote(models.Model):
 
     completed_at = models.DateTimeField(null=True, blank=True)
 
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(progress__lte=100), name="lecture_progress_max_100"),
+            models.CheckConstraint(condition=models.Q(page_count__isnull=True, completed_pages=0) |
+                                   models.Q(page_count__isnull=False, page_count__gte=1, completed_pages__lte=models.F("page_count")),
+                                   name="lecture_valid_page_progress"),
+            models.CheckConstraint(condition=models.Q(estimated_minutes__isnull=True) |
+                                   models.Q(estimated_minutes__gte=1), name="lecture_positive_estimate"),
+        ]
+
     def __str__(self):
         return self.title
 

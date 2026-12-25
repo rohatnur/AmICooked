@@ -1,5 +1,6 @@
 """Send Django's plain-text transactional emails through Brevo over HTTPS."""
 import json
+from config.safety import log_failure
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -37,13 +38,16 @@ class BrevoEmailBackend(BaseEmailBackend):
                         raise RuntimeError('Brevo did not accept the email.')
                 sent += 1
             except HTTPError as exc:
+                log_failure("brevo_delivery", exc)
                 # Do not log the request, API key, recipient or reset link.
                 if not self.fail_silently:
                     raise RuntimeError(f'Brevo email request failed (HTTP {exc.code}).') from None
-            except (URLError, TimeoutError, OSError):
+            except (URLError, TimeoutError, OSError) as exc:
+                log_failure("brevo_connection", exc)
                 if not self.fail_silently:
                     raise RuntimeError('Brevo email connection failed.') from None
-            except (ImproperlyConfigured, ValueError, RuntimeError):
+            except (ImproperlyConfigured, ValueError, RuntimeError) as exc:
+                log_failure("brevo_delivery", exc)
                 if not self.fail_silently:
                     raise
         return sent

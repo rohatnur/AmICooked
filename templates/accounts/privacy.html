@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% load i18n %}
+{% block title %}Privacy | AmICooked{% endblock %}
+{% block content %}
+{% get_current_language as lang %}
+<section class="panel">
+{% if lang == 'tr' %}
+<h1>Gizlilik ve öneriler</h1>
+<h2>Hangi veriler saklanır?</h2>
+<p>Hesap adı, e-posta, parola özeti ve öğrencinin girdiği ders, sınav, çalışma süresi ve ilerleme bilgileri saklanır. Parolalar düz metin olarak saklanmaz. E-posta hesap menüsünde maskelenir. Giriş yapan öğrenciler yalnızca kendi kayıtlarını yönetebilir.</p>
+<h2>Veriler nasıl kullanılır?</h2>
+<p>Bilgiler hesap işlemleri, hazırlık analizi, planlama ve ilerleme takibi için kullanılır. Barındırma ve veritabanı altyapısı Render ve Neon'dur; işlemsel e-postalar yapılandırılmış e-posta sağlayıcısına iletilir. Ders notlarının içerikleri veya sınav notları yüklenmez.</p>
+<h2>Önerilerin sınırları</h2>
+<p>Planlama kurallara dayanır; gerçek sınav notunu veya başarı ihtimalini tahmin etmez. Eksik veya hatalı süre ve ilerleme tahminleri sonucu etkileyebilir. Sistem demografik bilgileri değerlendirme girdisi olarak kullanmaz. Önerileri kontrol etmek, değiştirmek veya uygulamamak öğrencinin seçimidir.</p>
+<h2>Hesabını yönet</h2>
+<p>Hesap menüsünden parolanı değiştirebilir veya hesabını silebilirsin. Silme isteği parola ve e-posta doğrulaması gerektirir; son onaydan önce akademik kayıtlar silinmez. Canlı verilerin altyapı sağlayıcılarındaki yedekleri kendi saklama politikalarına tabi olabilir.</p>
+{% else %}
+<h1>Privacy and recommendations</h1>
+<h2>What data is stored?</h2>
+<p>We store an account name, email, password hash, and the course, exam, study-time and progress information you enter. Passwords are not stored in plain text. The account menu masks your email. Signed-in students can manage only their own records.</p>
+<h2>How is it used?</h2>
+<p>The information supports account operations, preparation analysis, planning and progress tracking. Hosting and database infrastructure are Render and Neon; transactional emails are sent through the configured email provider. Lecture-note contents and actual exam grades are not uploaded.</p>
+<h2>Limits of recommendations</h2>
+<p>Planning is rule-based; it does not predict actual grades or the probability of passing. Incomplete or inaccurate estimates can affect the results. Demographic attributes are not rule inputs. You can review, change or decline recommendations.</p>
+<h2>Manage your account</h2>
+<p>Change your password or delete your account from the account menu. Deletion requires password and email confirmation; academic records are not deleted before the final confirmation. Infrastructure backups may be retained according to provider policies.</p>
+{% endif %}
+</section>
+{% endblock %}

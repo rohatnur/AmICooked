@@ -1,3 +1,4 @@
+from config.safety import atomic_operation
 from django.utils.translation import gettext_lazy as _
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -31,6 +32,7 @@ def course_list(request):
 
 
 @login_required
+@atomic_operation
 def course_create(request):
     if request.method == 'POST':
         form = CourseForm(request.POST)
@@ -53,6 +55,7 @@ def course_create(request):
 
 
 @login_required
+@atomic_operation
 def course_update(request, pk):
     course = get_object_or_404(
         Course, pk=pk, user=request.user
@@ -76,6 +79,7 @@ def course_update(request, pk):
 
 
 @login_required
+@atomic_operation
 def course_delete(request, pk):
     course = get_object_or_404(
         Course, pk=pk, user=request.user
@@ -110,6 +114,7 @@ def course_detail(request, pk):
     )
 
 @login_required
+@atomic_operation
 def lecture_create(request, course_pk):
     course = get_object_or_404(
         Course, pk=course_pk, user=request.user
@@ -143,6 +148,7 @@ def lecture_create(request, course_pk):
     )
 
 @login_required
+@atomic_operation
 def lecture_update(request, pk):
     lecture = get_object_or_404(
         LectureNote,
@@ -184,6 +190,7 @@ def lecture_update(request, pk):
     )
 
 @login_required
+@atomic_operation
 def lecture_delete(request, pk):
     lecture = get_object_or_404(
         LectureNote,
@@ -207,6 +214,7 @@ def lecture_delete(request, pk):
     )
 
 @login_required
+@atomic_operation
 def lecture_bulk(request, course_pk):
     from django.db import transaction
     course = get_object_or_404(Course, pk=course_pk, user=request.user)
@@ -229,7 +237,7 @@ from django.contrib import messages
 
 @login_required
 @require_POST
-@transaction.atomic
+@atomic_operation
 def lecture_progress(request, pk):
     get_user_model().objects.select_for_update().get(pk=request.user.pk)
     lecture = get_object_or_404(LectureNote.objects.select_for_update(), pk=pk, course__user=request.user)

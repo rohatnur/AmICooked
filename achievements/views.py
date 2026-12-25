@@ -1,3 +1,4 @@
+from config.safety import atomic_operation
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from .services import BADGES,streak
@@ -5,6 +6,7 @@ from .models import UserAchievement
 from courses.models import LectureNote
 from analysis.models import Analysis
 @login_required
+@atomic_operation
 def index(request):
     from planner.services import ensure_current
     from analysis.services import refresh_risks

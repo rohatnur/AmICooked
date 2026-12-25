@@ -67,6 +67,7 @@ MIDDLEWARE = [
     'accounts.language.SavedLanguageMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'config.safety.DatabaseFailureMiddleware',
 ]
 
 if importlib.util.find_spec('whitenoise'):
@@ -179,7 +180,7 @@ if not DEBUG and (os.getenv("RENDER_EXTERNAL_HOSTNAME") or os.getenv("SECURE_PRO
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    CSRF_TRUSTED_ORIGINS = [x for x in os.getenv('CSRF_TRUSTED_ORIGINS','').split(',') if x]
+    CSRF_TRUSTED_ORIGINS = [x.strip() for x in os.getenv('CSRF_TRUSTED_ORIGINS','').split(',') if x.strip()]
     if os.getenv('RENDER_EXTERNAL_HOSTNAME'):
         CSRF_TRUSTED_ORIGINS.append('https://'+os.environ['RENDER_EXTERNAL_HOSTNAME'])
 
@@ -189,3 +190,26 @@ BREVO_SENDER_EMAIL = os.getenv('BREVO_SENDER_EMAIL', '')
 if BREVO_API_KEY:
     EMAIL_BACKEND = 'accounts.email_backend.BrevoEmailBackend'
     DEFAULT_FROM_EMAIL = f'AmICooked <{BREVO_SENDER_EMAIL}>'
+
+
+# Safe structured diagnostics: do not publish raw request paths, form values or SQL.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'filters': {'redacted': {'()': 'config.safety.RedactedRequestFilter'}},
+    'formatters': {'safe': {'format': '%(asctime)s %(levelname)s %(message)s'}},
+    'handlers': {
+        'safety_console': {'class': 'logging.StreamHandler', 'formatter': 'safe'},
+        'request_console': {'class': 'logging.StreamHandler', 'formatter': 'safe',
+                            'filters': ['redacted']},
+    },
+    'loggers': {
+        'amicooked.safety': {'handlers': ['safety_console'], 'level': 'ERROR', 'propagate': False},
+        'django.request': {'handlers': ['request_console'], 'level': 'WARNING', 'propagate': False},
+        'django.security': {'handlers': ['request_console'], 'level': 'WARNING', 'propagate': False},
+        'django.server': {'handlers': ['request_console'], 'level': 'WARNING', 'propagate': False},
+        'django.contrib.auth': {'handlers': ['request_console'], 'level': 'WARNING', 'propagate': False},
+    },
+}
+
+CSRF_FAILURE_VIEW = "config.safety.csrf_failure"

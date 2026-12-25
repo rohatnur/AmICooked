@@ -1,0 +1,46 @@
+Creating test database for alias 'default'...
+2026-12-25 21:52:41,893 WARNING event=django.security.csrf status=403 error=none
+..1970-01-01 02:46:41,000 WARNING event=django.request status=400 error=none
+2026-12-25 21:52:43,052 WARNING event=django.request status=400 error=none
+.2026-12-25 21:52:43,540 WARNING event=django.request status=400 error=none
+.2026-12-25 21:52:43,999 ERROR operation=account_delete_email error=RuntimeError outcome=failed
+..1970-01-01 02:46:41,000 WARNING event=django.request status=400 error=none
+2026-12-25 21:52:44,664 WARNING event=django.request status=400 error=none
+.2026-12-25 21:52:45,038 WARNING event=django.security.csrf status=403 error=none
+.2026-12-25 21:52:45,364 ERROR operation=password_change_email error=RuntimeError outcome=failed
+..2026-12-25 21:52:46,188 WARNING event=django.request status=400 error=none
+..2026-12-25 21:52:47,578 WARNING event=django.request status=400 error=none
+........2026-12-25 21:52:49,615 ERROR operation=brevo_delivery error=HTTPError outcome=failed
+2026-12-25 21:52:49,615 ERROR operation=brevo_delivery error=HTTPError outcome=failed
+..................2026-12-25 21:52:51,651 WARNING event=django.request status=404 error=none
+......2026-12-25 21:52:53,608 WARNING event=django.request status=404 error=none
+.........2026-12-25 21:52:56,546 WARNING event=django.request status=404 error=none
+2026-12-25 21:52:56,548 WARNING event=django.request status=404 error=none
+2026-12-25 21:52:56,550 WARNING event=django.request status=404 error=none
+2026-12-25 21:52:56,552 WARNING event=django.request status=404 error=none
+.2026-12-25 21:52:56,872 WARNING event=django.request status=404 error=none
+2026-12-25 21:52:56,875 WARNING event=django.request status=404 error=none
+2026-12-25 21:52:56,877 WARNING event=django.request status=404 error=none
+2026-12-25 21:52:56,879 WARNING event=django.request status=404 error=none
+.......2026-12-25 21:52:57,352 WARNING event=django.request status=404 error=none
+2026-12-25 21:52:57,354 WARNING event=django.request status=404 error=none
+2026-12-25 21:52:57,355 WARNING event=django.request status=404 error=none
+2026-12-25 21:52:57,357 WARNING event=django.request status=404 error=none
+........................2026-12-25 21:52:59,041 WARNING event=django.request status=404 error=none
+2026-12-25 21:52:59,044 WARNING event=django.request status=404 error=none
+.......................2026-12-25 21:53:00,825 ERROR event=django.request status=503 error=none
+.2026-12-25 21:53:00,853 WARNING event=django.security.csrf status=403 error=none
+....2026-12-25 21:53:01,047 WARNING event=django.request status=404 error=none
+..2026-12-25 21:53:01,264 ERROR event=django.request status=503 error=none
+.2026-12-25 21:53:01,298 ERROR event=django.request status=503 error=none
+.......................................................................
+----------------------------------------------------------------------
+Ran 187 tests in 22.575s
+
+OK
+Destroying test database for alias 'default'...
+Found 187 test(s).
+System check identified no issues (0 silenced).
+
+SAFETY DEMO: seven tentative updates -> controlled DB failure -> all seven rolled back; HTTP 503 graceful page; safe ERROR log
+ERROR:amicooked.safety:operation=planner.views.availability error=DatabaseError outcome=transaction_failed

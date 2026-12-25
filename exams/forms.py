@@ -1,5 +1,6 @@
 from django.utils.translation import gettext_lazy as _
 from django import forms
+from config.validation import plain_label
 from django.utils import timezone
 from .models import Exam
 from courses.models import Course, LectureNote
@@ -11,6 +12,8 @@ class CourseNoteCheckbox(forms.CheckboxSelectMultiple):
         return option
 
 class ExamForm(forms.ModelForm):
+    def clean_title(self):
+        return plain_label(self.cleaned_data["title"])
     class Meta:
         model=Exam
         fields=['course','title','exam_datetime','notes']

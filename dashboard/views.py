@@ -1,3 +1,4 @@
+from config.safety import atomic_operation
 from django.shortcuts import render
 from django.utils import timezone
 from courses.models import Course,LectureNote
@@ -11,6 +12,7 @@ from achievements.services import streak,refresh_badges
 from humor.services import message_for,daily_message
 from django.utils.translation import get_language
 
+@atomic_operation
 def home(request):
     if not request.user.is_authenticated: return render(request,'home.html')
     user=request.user; plan=ensure_current(user); notes=LectureNote.objects.filter(course__user=user)

@@ -1,9 +1,13 @@
 from django.utils.translation import gettext_lazy as _
 from django import forms
+from config.validation import plain_label
 from .models import Course, LectureNote
 
 
 class CourseForm(forms.ModelForm):
+    def clean_name(self):
+        return plain_label(self.cleaned_data["name"])
+
 
     class Meta:
         model = Course
@@ -16,6 +20,9 @@ class CourseForm(forms.ModelForm):
 
 
 class LectureNoteForm(forms.ModelForm):
+    def clean_title(self):
+        return plain_label(self.cleaned_data["title"])
+
     completed_pages = forms.IntegerField(label=_("Completed Pages"), min_value=0, required=False, initial=0)
     progress = forms.IntegerField(label=_("Progress (%)"), min_value=0, max_value=100, required=False, initial=0)
 
@@ -51,4 +58,4 @@ class BulkLectureForm(forms.Form):
         titles = [line.strip() for line in self.cleaned_data['titles'].splitlines() if line.strip()]
         if not titles or len(titles) > 50 or any(len(title) > 150 for title in titles):
             raise forms.ValidationError(_('Enter 1 to 50 lecture names, each at most 150 characters.'))
-        return titles
+        return [plain_label(title) for title in titles]

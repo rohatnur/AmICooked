@@ -19,6 +19,8 @@
         <button type="submit">{% trans "Create Account" %}</button>
 
     </form>
+    {% get_current_language as lang %}
+    <p><small><a href="{% url 'accounts:privacy' %}">{% if lang == "tr" %}Verilerin nasıl kullanıldığını öğren.{% else %}Learn how your information is used.{% endif %}</a></small></p>
 
 </section>
 

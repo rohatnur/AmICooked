@@ -29,3 +29,5 @@ Thumbs.db
 
 # Logs
 *.log
+# Optional isolated safety demonstration output
+demo-output/

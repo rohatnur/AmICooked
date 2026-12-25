@@ -1,3 +1,4 @@
+from config.safety import atomic_operation
 from django.utils.translation import gettext_lazy as _
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
@@ -5,6 +6,7 @@ from django.contrib.auth import login
 from .forms import RegisterForm
 
 
+@atomic_operation
 def register(request):
 
     if request.method == 'POST':
@@ -40,6 +42,7 @@ class ProfileForm(forms.ModelForm):
         labels={'preferred_language':_('Preferred language')}
 
 @login_required
+@atomic_operation
 def profile(request):
     item,created=Profile.objects.get_or_create(user=request.user,defaults={"preferred_language":"tr" if get_language()=="tr" else "en"})
     form=ProfileForm(request.POST if request.method=='POST' else None,instance=item)
@@ -53,6 +56,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import get_language
 
 @require_POST
+@atomic_operation
 def language(request):
     code=request.POST.get('language','en')
     if code not in ('en','tr'): code='en'
@@ -63,3 +67,7 @@ def language(request):
     response=redirect(next_url)
     response.set_cookie(settings.LANGUAGE_COOKIE_NAME,code,max_age=31536000,samesite='Lax',secure=not settings.DEBUG and request.is_secure())
     return response
+
+
+def privacy(request):
+    return render(request, "accounts/privacy.html")

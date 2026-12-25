@@ -1,4 +1,5 @@
 """Authenticated, email-confirmed password change, separate from password reset."""
+from config.safety import atomic_operation, log_failure
 from django import forms
 from django.conf import settings
 from django.contrib import messages
@@ -63,7 +64,8 @@ def request_change(request):
                 )
                 if sent != 1:
                     raise RuntimeError('Email not accepted.')
-            except Exception:
+            except Exception as exc:
+                log_failure("password_change_email", exc)
                 form.add_error(None, _('The confirmation email could not be sent. Please try again.'))
             else:
                 messages.success(request, _('A confirmation link has been sent to your email. Your password has not changed yet.'))
@@ -74,6 +76,7 @@ def request_change(request):
 @login_required
 @never_cache
 @require_http_methods(['GET', 'POST'])
+@atomic_operation
 def confirm_change(request, token):
     form = None
     valid = _valid(request.user, token)

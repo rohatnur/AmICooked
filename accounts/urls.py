@@ -5,6 +5,7 @@ from . import views, deletion, password_change
 app_name = 'accounts'
 
 urlpatterns = [
+    path('privacy/', views.privacy, name='privacy'),
     path('delete-account/', deletion.request_delete, name='delete_request'),
     path('delete-account/confirm/<str:token>/', deletion.confirm_delete, name='delete_confirm'),
     path('password-change/', password_change.request_change, name='password_change'),

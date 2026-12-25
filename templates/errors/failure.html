@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="{% if tr %}tr{% else %}en{% endif %}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ status_code }} · AmICooked</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;background:#15161e;color:#f5f3fb;margin:0;padding:24px;display:grid;place-items:center;min-height:90vh}main{width:min(100%,520px);box-sizing:border-box;padding:28px;border:1px solid #464556;border-radius:16px;background:#22242f}small{color:#ffbd85;font-weight:700}h1{font-size:26px;line-height:1.25}p{color:#d3cfde}a{display:inline-block;padding:10px 16px;border-radius:10px;background:#c7b1fa;color:#20132d;font-weight:700;text-decoration:none}a:focus-visible{outline:3px solid white}</style>
+</head><body><main><small>AmICooked · {{ status_code }}</small><h1>{{ error_title }}</h1>
+{% if tr %}<p>İşlem tamamlanamadı. Kayıt yapıyorsan yeniden denemeden önce mevcut verilerini kontrol et. Lütfen daha sonra tekrar dene.</p><a href="/">Ana sayfaya dön</a>
+{% else %}<p>The request could not be completed. If you were saving changes, check your existing data before trying again. Please try again later.</p><a href="/">Return to home</a>{% endif %}
+</main></body></html>

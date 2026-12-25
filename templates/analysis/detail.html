@@ -28,6 +28,8 @@
     <section class="panel">
 
         <small>{% trans "COOKED METER" %}</small>
+        {% get_current_language as risk_lang %}
+        <p><small>{% if risk_lang == "tr" %}Bu puan kalan çalışma ve mevcut zamana göre hesaplanır; sınav notunu tahmin etmez.{% else %}This score reflects remaining work and available time, not a predicted exam grade.{% endif %}</small></p>
 
         {% if result.score is not None %}
 

@@ -30,3 +30,7 @@ urlpatterns = [
     path('i18n/', include('django.conf.urls.i18n')),
     path('', include('dashboard.urls')),
 ]
+handler400 = 'config.safety.bad_request'
+handler403 = 'config.safety.forbidden'
+handler404 = 'config.safety.not_found'
+handler500 = 'config.safety.server_error'

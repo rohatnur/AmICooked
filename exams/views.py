@@ -1,3 +1,4 @@
+from config.safety import atomic_operation
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render,redirect,get_object_or_404
@@ -17,6 +18,7 @@ def index(request):
     exams=Exam.objects.filter(course__user=request.user).order_by('exam_datetime')
     return render(request,'exams/index.html',{'rows':[(e,evaluate(e)) for e in exams]})
 @login_required
+@atomic_operation
 def edit(request,pk=None):
     exam=get_object_or_404(Exam,pk=pk,course__user=request.user) if pk else None
     initial={}
@@ -38,6 +40,7 @@ def edit(request,pk=None):
         return redirect('exams:index')
     return render(request,'shared/form.html',{'form':form,'title':_('Edit Exam') if pk else _('Add Exam'),'back':'exams:index','back_course':source_course,'delete_exam':exam})
 @login_required
+@atomic_operation
 def delete(request,pk):
     exam=get_object_or_404(Exam,pk=pk,course__user=request.user)
     if request.method=='POST': exam.delete(); refresh_plan(request.user); return redirect('exams:index')
