@@ -10,12 +10,12 @@ from django.utils.translation import gettext as _
 from django.utils import timezone
 from datetime import timedelta,date
 from .forms import ScenarioForm,HistoricalForm
-from planner.services import preview,capacities,minute_limits,generate,inputs,horizon_for,remaining_today,active_priority
+from planner.services import preview,capacities,minute_limits,generate,inputs,horizon_for,remaining_today,active_priority,capacity_functions
 from planner.models import DateOverride,StudyPlan
 from planner.engine import allocate, CURRENT_RULE
 from planner.presentation import describe_task
 from exams.models import Exam
-from analysis.services import evaluate
+from analysis.services import exam_results,scoped_exams
 from courses.models import Course
 import hashlib,json
 
@@ -49,7 +49,7 @@ def index(request):
     rows=[]; comparison=None; course_rows=[]; token=''; alternative_days=[]
     if request.method=='POST' and form.is_valid():
         get_user_model().objects.select_for_update().get(pk=request.user.pk)
-        extra=form.cleaned_data['extra']; priority=form.cleaned_data['priority']; base=capacities(request.user); mins=minute_limits(request.user)
+        extra=form.cleaned_data['extra']; priority=form.cleaned_data['priority']; base,mins=capacity_functions(request.user)
         today=timezone.localdate(); special=form.cleaned_data['special_date']; special_cap=form.cleaned_data['special_capacity']
         def capacity(day):
             if not 0<=(day-today).days<14: return base(day)
@@ -64,16 +64,18 @@ def index(request):
         p=priority.pk if priority else active_priority(request.user)
         old,remaining=preview(request.user); new,new_remaining=preview(request.user,capacity,p,minutes=scenario_minutes)
         comparison=(sum(remaining.values())/100,sum(new_remaining.values())/100)
-        for exam in Exam.objects.filter(course__user=request.user,exam_datetime__gt=timezone.now()):
-            before,after=evaluate(exam,old),evaluate(exam,new,capacity,scenario_minutes)
+        exams=list(scoped_exams(request.user))
+        before_rows=exam_results(request.user,old,exams=exams)
+        after_rows=exam_results(request.user,new,capacity,scenario_minutes,exams=exams)
+        for (exam,before),(after_exam,after) in zip(before_rows,after_rows):
             delta=after['score']-before['score'] if before['score'] is not None and after['score'] is not None else None
             rows.append(dict(exam=exam,old=before,new=after,delta=delta,change=abs(delta) if delta is not None else 0,old_gap=before['unplanned']/100,new_gap=after['unplanned']/100,old_done=before['assigned']/100,new_done=after['assigned']/100))
         labels={n['id']:n for n in inputs(request.user)}
         for i in range(14):
             day=today+timedelta(days=i)
             alternative_days.append(dict(date=day,capacity=capacity(day),minutes=scenario_minutes(day),tasks=[describe_task(dict(t,label=labels[t['lecture_id']]['course_label']+' · '+labels[t['lecture_id']]['lecture_label']),labels[t['lecture_id']]) for t in new if t['date']==day]))
-        for course in Course.objects.filter(user=request.user):
-            ids=set(course.lecture_notes.values_list('pk',flat=True))
+        for course in Course.objects.filter(user=request.user).prefetch_related("lecture_notes"):
+            ids={n.pk for n in course.lecture_notes.all()}
             course_rows.append((course,sum(t['units'] for t in old if t['lecture_id'] in ids and t['date']<today+timedelta(days=14))/100,sum(t['units'] for t in new if t['lecture_id'] in ids and t['date']<today+timedelta(days=14))/100))
         payload={'fingerprint':fingerprint(request.user,base,mins),'values':{k:str(v) for k,v in form.cleaned_data.items()},'user':request.user.pk}
         token=signing.dumps(payload,salt='study-scenario')

@@ -4,7 +4,7 @@ from django.shortcuts import render,redirect,get_object_or_404
 from django.views.decorators.http import require_POST
 from django.utils.translation import get_language
 from exams.models import Exam
-from .services import evaluate, upcoming_results, recovery, record_risk
+from .services import evaluate, upcoming_results, recovery, record_risk, exam_results
 from humor.services import message_for
 from achievements.services import refresh_badges
 from planner.services import preview,inputs
@@ -12,8 +12,7 @@ from planner.presentation import describe_task
 
 @login_required
 def index(request):
-    exams=Exam.objects.filter(course__user=request.user).order_by('exam_datetime')
-    return render(request,'analysis/index.html',{'rows':[(e,evaluate(e)) for e in exams]})
+    return render(request,'analysis/index.html',{'rows':exam_results(request.user,upcoming=False)})
 
 @login_required
 @atomic_operation

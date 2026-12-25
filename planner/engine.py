@@ -214,16 +214,23 @@ def balanced_allocate(notes, days, capacity, minutes=None, modern=False, strict_
         c = n.get('course_id', 0)
         last[c] = max(last.get(c, ''), value)
 
+    # Bounded, immutable per-call lookup: forecasts ask the same question.
+    from functools import lru_cache
+    deadline_sets={pk:set(values) for pk,values in deadlines.items()}
+    @lru_cache(maxsize=8192)
+    def next_due(pk,day):
+        return next((d for d in deadlines[pk] if d > day),None)
     def due(n, day):
-        return next((d for d in deadlines[n['id']] if d > day), None)
+        return next_due(n['id'],day)
 
     def estimate_for(n):
         # Missing duration must not bypass a configured minute limit.
         return n.get('estimated_minutes') or (n.get('fallback_minutes', 60) if modern else 0)
 
+    import re
+    sequences={n['id']:tuple((0,int(x)) if x.isdigit() else (1,x.casefold()) for x in re.split(r'(\d+)',n.get('lecture_label',''))) for n in notes} if modern else {}
     def sequence(n):
-        import re
-        return tuple((0, int(x)) if x.isdigit() else (1, x.casefold()) for x in re.split(r'(\d+)', n.get('lecture_label', ''))) if modern else ()
+        return sequences.get(n['id'],())
 
     def fit(n, left, budget, time):
         amount = min(left, budget)
@@ -270,7 +277,18 @@ def balanced_allocate(notes, days, capacity, minutes=None, modern=False, strict_
     def demand_units(group, left):
         return sum(charge(left[n['id']]) for n in group)
 
+    forecast_cache={}
+    note_ids=tuple(rem)
     def forecast(index, left, budget, time):
+        """Reuse exact forecasts within the current day's allocations."""
+        key=(index,tuple(left[pk] for pk in note_ids),budget,time)
+        if key not in forecast_cache:
+            if len(forecast_cache)>=128:
+                forecast_cache.clear()
+            forecast_cache[key]=forecast_uncached(index,left,budget,time)
+        return forecast_cache[key]
+
+    def forecast_uncached(index, left, budget, time):
         """Remaining exam units at each deadline under EDF, excluding exam day.
 
         Track individual deadline groups so a later exam cannot hide a gap
@@ -290,7 +308,7 @@ def balanced_allocate(notes, days, capacity, minutes=None, modern=False, strict_
             b, m = (budget, time) if j == index else (caps[j], times[j])
             if not b or m == 0:
                 continue
-            candidates = [n for n in notes if work[n['id']] and due(n,d) and d not in deadlines[n['id']]]
+            candidates = [n for n in notes if work[n['id']] and due(n,d) and d not in deadline_sets[n['id']]]
             candidates.sort(key=lambda n: (due(n,d), work[n['id']], n['id']))
             for n in candidates:
                 if not b or m == 0:
@@ -332,6 +350,7 @@ def balanced_allocate(notes, days, capacity, minutes=None, modern=False, strict_
         return min(caps[index], target * 100)
 
     for i, day in enumerate(days):
+        forecast_cache.clear()
         budget, time = caps[i], times[i]
         if not budget or time == 0:
             continue
@@ -349,7 +368,7 @@ def balanced_allocate(notes, days, capacity, minutes=None, modern=False, strict_
                 deferred = forecast(i, rem, 0, time)
                 if not any(deferred.get(d,0)>gap for d,gap in baseline_now.items()):
                     break
-            eligible = [n for n in notes if rem[n['id']] and n['id'] not in studied and day not in deadlines[n['id']] and fit(n,rem[n['id']],budget,time)]
+            eligible = [n for n in notes if rem[n['id']] and n['id'] not in studied and day not in deadline_sets[n['id']] and fit(n,rem[n['id']],budget,time)]
             exams = [n for n in eligible if due(n,day)]
             regular = [n for n in eligible if not due(n,day)]
             if not eligible:
@@ -374,18 +393,22 @@ def balanced_allocate(notes, days, capacity, minutes=None, modern=False, strict_
             prefer_exam = bool(exams) and (not regular or share >= 0.75 or day_exam < share*(day_exam+day_normal))
             if exams and regular and not (day_exam+day_normal):
                 prefer_exam = share >= 0.5
+            urgency_by_deadline={}
             def exam_key(n):
                 if modern:
-                    deadline = due(n, day)
-                    # Demand of all exams sharing capacity before this deadline.
-                    group = [x for x in all_exam if due(x,day) <= deadline]
-                    slots = [j for j in range(i,len(days)) if days[j] < deadline]
-                    available = sum(budget if j==i else caps[j] for j in slots)
-                    urgency = demand_units(group, rem) / max(1,available)
-                    limits = [time if j==i else times[j] for j in slots if (budget if j==i else caps[j])>0]
-                    if limits and all(m is not None for m in limits):
-                        urgency=max(urgency,sum(cost(x,rem[x['id']],rem[x['id']]) for x in group)/max(1,sum(limits)))
-                    return (n.get('priority',1), -urgency, rem[n['id']]==100, deadline, n.get('course_id',0)!=current_course, sequence(n), n['id'])
+                    deadline = due(n,day)
+                    # All notes with the same deadline share precisely the same
+                    # demand/capacity ratio during this sorting operation.
+                    if deadline not in urgency_by_deadline:
+                        group = [x for x in all_exam if due(x,day) <= deadline]
+                        slots = [j for j in range(i,len(days)) if days[j] < deadline]
+                        available = sum(budget if j==i else caps[j] for j in slots)
+                        urgency = demand_units(group, rem) / max(1,available)
+                        limits = [time if j==i else times[j] for j in slots if (budget if j==i else caps[j])>0]
+                        if limits and all(m is not None for m in limits):
+                            urgency=max(urgency,sum(cost(x,rem[x['id']],rem[x['id']]) for x in group)/max(1,sum(limits)))
+                        urgency_by_deadline[deadline]=urgency
+                    return (n.get('priority',1), -urgency_by_deadline[deadline], rem[n['id']]==100, deadline, n.get('course_id',0)!=current_course, sequence(n), n['id'])
                 return (due(n,day), rem[n['id']]==100, n.get('priority',1), n.get('course_id',0)!=current_course, n['id'])
             def regular_key(n):
                 course=n.get('course_id',0)

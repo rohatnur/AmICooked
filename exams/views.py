@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render,redirect,get_object_or_404
 from .models import Exam
 from .forms import ExamForm
-from analysis.services import evaluate
+from analysis.services import exam_results
 from planner.models import StudyPlan
 from planner.services import generate
 
@@ -15,8 +15,7 @@ def refresh_plan(user):
         refresh_risks(user)
 @login_required
 def index(request):
-    exams=Exam.objects.filter(course__user=request.user).order_by('exam_datetime')
-    return render(request,'exams/index.html',{'rows':[(e,evaluate(e)) for e in exams]})
+    return render(request,'exams/index.html',{'rows':exam_results(request.user,upcoming=False)})
 @login_required
 @atomic_operation
 def edit(request,pk=None):

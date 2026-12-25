@@ -1,0 +1,48 @@
+Creating test database for alias 'default'...
+/workspace/scratch/5ee92e0ef0f6/review/deps/django/core/handlers/base.py:61: UserWarning: No directory at: /workspace/scratch/5ee92e0ef0f6/work/perf/staticfiles/
+  mw_instance = middleware(adapted_handler)
+2026-12-26 00:16:53,591 WARNING event=django.security.csrf status=403 error=none
+..1970-01-01 02:46:41,000 WARNING event=django.request status=400 error=none
+2026-12-26 00:16:54,646 WARNING event=django.request status=400 error=none
+.2026-12-26 00:16:55,077 WARNING event=django.request status=400 error=none
+.2026-12-26 00:16:55,536 ERROR operation=account_delete_email error=RuntimeError outcome=failed
+..1970-01-01 02:46:41,000 WARNING event=django.request status=400 error=none
+2026-12-26 00:16:56,144 WARNING event=django.request status=400 error=none
+.2026-12-26 00:16:56,457 WARNING event=django.security.csrf status=403 error=none
+.2026-12-26 00:16:56,756 ERROR operation=password_change_email error=RuntimeError outcome=failed
+..2026-12-26 00:16:57,479 WARNING event=django.request status=400 error=none
+..2026-12-26 00:16:58,610 WARNING event=django.request status=400 error=none
+........2026-12-26 00:17:00,419 ERROR operation=brevo_delivery error=HTTPError outcome=failed
+2026-12-26 00:17:00,419 ERROR operation=brevo_delivery error=HTTPError outcome=failed
+..................2026-12-26 00:17:01,724 WARNING event=django.request status=404 error=none
+......2026-12-26 00:17:03,517 WARNING event=django.request status=404 error=none
+.........2026-12-26 00:17:06,403 WARNING event=django.request status=404 error=none
+2026-12-26 00:17:06,405 WARNING event=django.request status=404 error=none
+2026-12-26 00:17:06,407 WARNING event=django.request status=404 error=none
+2026-12-26 00:17:06,409 WARNING event=django.request status=404 error=none
+.2026-12-26 00:17:06,697 WARNING event=django.request status=404 error=none
+2026-12-26 00:17:06,699 WARNING event=django.request status=404 error=none
+2026-12-26 00:17:06,701 WARNING event=django.request status=404 error=none
+2026-12-26 00:17:06,703 WARNING event=django.request status=404 error=none
+.......2026-12-26 00:17:06,915 WARNING event=django.request status=404 error=none
+2026-12-26 00:17:06,917 WARNING event=django.request status=404 error=none
+2026-12-26 00:17:06,918 WARNING event=django.request status=404 error=none
+2026-12-26 00:17:06,920 WARNING event=django.request status=404 error=none
+........................2026-12-26 00:17:07,827 WARNING event=django.request status=404 error=none
+2026-12-26 00:17:07,829 WARNING event=django.request status=404 error=none
+..........................2026-12-26 00:17:12,162 ERROR event=django.request status=503 error=none
+.2026-12-26 00:17:12,170 WARNING event=django.security.csrf status=403 error=none
+....2026-12-26 00:17:12,201 WARNING event=django.request status=404 error=none
+..2026-12-26 00:17:12,353 ERROR event=django.request status=503 error=none
+.2026-12-26 00:17:12,362 ERROR event=django.request status=503 error=none
+.......................................................................
+----------------------------------------------------------------------
+Ran 190 tests in 20.373s
+
+OK
+Destroying test database for alias 'default'...
+Found 190 test(s).
+System check identified no issues (0 silenced).
+
+SAFETY DEMO: seven tentative updates -> controlled DB failure -> all seven rolled back; HTTP 503 graceful page; safe ERROR log
+ERROR:amicooked.safety:operation=planner.views.availability error=DatabaseError outcome=transaction_failed

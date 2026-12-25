@@ -12,7 +12,7 @@ from courses.models import Course
 from .models import WeeklyAvailability,DateOverride,StudyPlan,PlanTask,DailyGoal
 from .forms import WeeklyForm,OverrideForm
 from .presentation import describe_stored_tasks,group_completed_sessions,calendar_rows
-from .services import generate,preview,ensure_current,capacities,minute_limits,VISIBLE_DAYS,active_priority
+from .services import generate,preview,ensure_current,capacities,minute_limits,VISIBLE_DAYS,active_priority,capacity_functions
 from progress.services import record_progress
 
 def cleanup_expired_overrides(user):
@@ -33,7 +33,7 @@ def index(request):
     describe_stored_tasks(tasks,plan)
     from progress.models import StudySession
     completed_today=group_completed_sessions(StudySession.objects.filter(user=request.user,date=today).order_by("pk"))
-    cap=capacities(request.user); mins=minute_limits(request.user)
+    cap,mins=capacity_functions(request.user)
     from exams.models import Exam
     deadlines={}
     for exam in Exam.objects.filter(course__user=request.user,exam_datetime__gt=timezone.now()).prefetch_related("notes","course__lecture_notes"):
@@ -64,7 +64,12 @@ def availability(request):
         with transaction.atomic():
             from analysis.services import ensure_risk_baseline
             ensure_risk_baseline(request.user)
-            for i in range(7): WeeklyAvailability.objects.update_or_create(user=request.user,weekday=i,defaults={'capacity':form.cleaned_data[f'day{i}'],'minutes':form.cleaned_data[f'minutes{i}']})
+            # All seven rows are validated by WeeklyForm, and the unique key
+            # and CHECK constraints remain enforced by the database.
+            WeeklyAvailability.objects.bulk_create(
+                [WeeklyAvailability(user=request.user,weekday=i,capacity=form.cleaned_data[f'day{i}'],minutes=form.cleaned_data[f'minutes{i}']) for i in range(7)],
+                update_conflicts=True,update_fields=['capacity','minutes'],unique_fields=['user','weekday'],
+            )
             generate(request.user,revise_goal=True)
         return redirect('planner:index')
     return render(request,'planner/availability.html',{'form':form,'override_form':OverrideForm(),'overrides':DateOverride.objects.filter(user=request.user).order_by('date'),'priority_courses':Course.objects.filter(user=request.user).order_by('name'),'priority_id':active_priority(request.user)})

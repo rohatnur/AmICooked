@@ -109,4 +109,8 @@ Configure environment variables in Render: `SECRET_KEY`, `DEBUG=False`, `DATABAS
 
 ### Verified scope
 
-The final local isolated regression suite passed 187 tests; Django checks and migration consistency passed. A production-settings smoke test on a separate local SQLite file verified fresh migrations, collected static logo, login/register/logout, authenticated pages, course persistence and availability writes. Real Neon and Brevo integration must be demonstrated on the deployed application with your own test account; local tests intentionally mock the email provider. See the verification file for the exact boundaries.
+The original local isolated regression suite passed 187 tests; Django checks and migration consistency passed. A production-settings smoke test on a separate local SQLite file verified fresh migrations, collected static logo, login/register/logout, authenticated pages, course persistence and availability writes. Real Neon and Brevo integration must be demonstrated on the deployed application with your own test account; local tests intentionally mock the email provider. See the verification file for the exact boundaries.
+
+### Performance follow-up
+
+The subsequent performance update passed 190 regression tests. See [performance verification](docs/PERFORMANCE_VERIFICATION.md) for query counts and the local test limits. No database migration is required.
