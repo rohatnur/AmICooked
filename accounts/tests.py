@@ -1,3 +1,4 @@
+import re
 from django.test import TestCase
 from django.contrib.auth.models import User
 from django.urls import reverse
@@ -28,10 +29,15 @@ class AccountsTests(TestCase):
             }
         )
 
-        self.assertEqual(response.status_code, 302)
-        self.assertTrue(
-            User.objects.filter(username='newstudent').exists()
-        )
+        self.assertRedirects(response, reverse("accounts:verify_signup"))
+        self.assertFalse(User.objects.filter(username="newstudent").exists())
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(len(mail.outbox), 1)
+        code = re.search(r"\b[0-9]{8}\b", mail.outbox[0].body).group()
+        response = self.client.post(reverse("accounts:verify_signup"), {"code": code})
+        self.assertRedirects(response, reverse("accounts:login"))
+        self.assertTrue(User.objects.filter(username="newstudent").exists())
+        self.assertTrue(self.client.login(username="newstudent", password="NewStudy!829"))
 
     def test_login(self):
         response = self.client.post(
@@ -122,7 +128,14 @@ class AccountsTests(TestCase):
             }
         )
 
-        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, reverse("accounts:login"), fetch_redirect_response=False)
+        landing = self.client.get(response.url)
+        self.assertEqual(landing.status_code, 200)
+        self.assertTemplateUsed(landing, "accounts/login.html")
+        from django.utils.translation import gettext
+        self.assertContains(landing, gettext("Your password has been successfully changed."))
+        self.assertTemplateUsed(self.client.get(response.url), "accounts/login.html")
+
 
         self.user.refresh_from_db()
 

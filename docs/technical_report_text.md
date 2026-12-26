@@ -5,7 +5,7 @@
 | Project detail | Information |
 |---|---|
 | Student | Rohat Nur Uzan |
-| Source version | a5abf6f |
+| Base revision | 5a40efc + email verification and reset updates |
 | Department | Computer Engineering | Sivas University of Science and Technology |
 | Repository | github.com/rohatnur/AmICooked |
 | Live address | https://am-i-cooked.me |
@@ -21,7 +21,7 @@ The application uses Django with PostgreSQL, Render hosting, Neon database servi
 
 | Local verification | Status |
 |---|---|
-| Full isolated test suite | 190 passed, zero failures |
+| Full isolated test suite | 196 passed, zero failures |
 | New trustworthy engineering tests | 9 passed |
 | Production-style smoke | Passed with local SQLite; live integration remains separate |
 
@@ -183,7 +183,7 @@ Real changed scores are recorded with rule version and breakdown. Hypothetical s
 
 | Interaction | Data / feedback |
 |---|---|
-| Register and sign in | Validated account details, session authentication, localized interface. |
+| Register and sign in | Verify an eight-digit code in the same browser before creating the account. The code expires in ten minutes. Five incorrect entries end the attempt. |
 | Manage courses | Add notes individually or in bulk; optional page and time estimates. |
 | Enter exams | Future dates and selected notes; user-scoped course choices. |
 | Manage study capacity | Weekday limits, optional minutes, date overrides; preview seven-day calendar. |
@@ -289,11 +289,12 @@ Check safe logs on Render when a request fails. Do not enable DEBUG publicly. A 
 |---|---|
 | Baseline regression after safety wrapper | 178 passed. |
 | New trustworthy-engineering tests | 9 passed. |
+| Email verification | Six new tests plus updated registration and reset flows. Email delivery simulated. |
 | Query efficiency tests | 3 passed. |
-| Final isolated regression suite | 190 passed, no failures. |
+| Final isolated regression suite | 196 passed, no failures. |
 | Django system check / migrations | No issues / no model changes pending. |
 | Fresh local schema / static collection | Passed; hashed logo returned HTTP 200. |
-| Production-style isolated smoke | Register, login/logout, home, privacy, course persistence, weekly capacity and planner passed. |
+| Earlier isolated smoke | Before signup changes: register, login/logout, home, privacy, course persistence, weekly capacity and planner passed. |
 
 ### New test cases
 
@@ -359,7 +360,7 @@ Keep requirements within the supported dependency versions, run the full isolate
 
 ### Known limitations
 
-Default Django User email duplicate checks occur in the registration form; the database does not impose unique email across concurrent registrations. Student workload and available time are approximations. Do not describe planned or optional live checks as executed.
+Default Django User email duplicate checks run at signup and verification; the database does not impose unique email across concurrent registrations. Student workload and available time are approximations. Do not describe planned or optional live checks as executed.
 
 
 ## 15. Evaluation trace and submission
@@ -367,7 +368,7 @@ Default Django User email duplicate checks occur in the registration form; the d
 | Rubric item | Evidence / demonstration |
 |---|---|
 | Architecture, quality (35) | README architecture, domain ERD, modular views/forms/services/engine, actual Git history and this revised report. |
-| Functional demo, database (30) | Core flow and persistence, validation and DB constraints, 190 isolated tests and production-style smoke; demonstrate live PostgreSQL records. |
+| Functional demo, database (30) | Core flow and persistence, validation and DB constraints, 196 isolated tests and earlier smoke; demonstrate live PostgreSQL records. |
 | Security, safety, ethics (20) | Typed forms, plain-text input, ORM, env secrets, atomic rollback/503/log test, masked email, password hashes, owner checks, privacy page. |
 | Presentation, mastery (15) | Student's own 20-minute recording, explanation of code and real commits, live Q&A. |
 
@@ -383,4 +384,4 @@ Default Django User email duplicate checks occur in the registration form; the d
 
 Review this report and the live verification status. Commit tested source updates without including private .env, databases or virtual environments. Verify the deployment with personal demo data. Record the required screen and webcam video in 20 minutes or less and submit its accessible link, the repository URL and the 15–20 page PDF on time.
 
-Live observations by the student include a What If comparison and a note that still showed 20% progress after a page refresh. The retained progress is UI evidence. Direct database verification is a separate step.
+Live observations by the student include a What If comparison and a note that still showed 20% progress after a page refresh. The retained progress is UI evidence. A Neon query confirmed the same 20% value.

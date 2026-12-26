@@ -1,6 +1,6 @@
 # Final verification and rubric evidence
 
-Source reviewed: a5abf6f. The earlier safety update was committed as 57798bf. See PERFORMANCE_VERIFICATION.md for the follow-up measurements.
+Base revision 5a40efc with signup and reset updates. The earlier safety update was committed as 57798bf. See PERFORMANCE_VERIFICATION.md for the follow-up measurements.
 
 ## Executed locally
 
@@ -10,11 +10,12 @@ Source reviewed: a5abf6f. The earlier safety update was committed as 57798bf. Se
 | Added trustworthy-engineering tests | 9 passed |
 | Safety milestone | 187 passed; 0 failures |
 | Performance follow-up | 3 additional tests, 190 passed in total |
+| Email verification and direct reset redirect | 196 tests total, including six new registration cases |
 | Django system check | No issues |
 | Migration consistency | No changes detected |
 | Fresh database migration | Successful, local SQLite |
 | Static collection with production settings | Successful; hashed logo HTTP 200 |
-| Production settings with isolated SQLite | HTTP 200 public/home/privacy/register/login/planner pages; confirmed registration, course creation persisted, availability save, logout and login with expected redirects and CSRF enforced |
+| Prior smoke test before signup changes, isolated SQLite | HTTP 200 public/home/privacy/register/login/planner pages; confirmed registration, course creation persisted, availability save, logout and login with expected redirects and CSRF enforced |
 
 No actual email or Neon records were used. The isolated test settings force in-memory SQLite and fake email; existing Brevo-specific regression tests mock HTTPS transport. The production smoke used a separate disposable SQLite database, not the hosted database. For a real PostgreSQL/Brevo demonstration, verify the deployed app with a separate demo account before recording.
 
@@ -43,7 +44,7 @@ ERROR:amicooked.safety:operation=planner.views.availability error=DatabaseError 
 | Modularity | 15 | README architecture, separated forms/views/services/engine/models/templates/static | Explain real design |
 | Git commit / ownership | 10 | Existing real repository and commit history; performance update committed as a5abf6f | Review and explain changes; no fabricated history |
 | Technical report | 10 | Revised report, architecture/ERD, requirements, risk and test documentation | Review your name, evidence, and final report; submit PDF |
-| Functional completeness | 20 | 190 tests and production-style isolated smoke | Repeat full core flows live after deployment |
+| Functional completeness | 20 | 196 tests and earlier isolated smoke | Repeat full core flows live after deployment |
 | DB integrity / consistency | 10 | ORM FK and unique constraints, new validation checks, atomic writes, authorization and regression tests | Verify Neon records with demo user; code uses server-rendered forms |
 | Input + secret isolation | 8 | Plain label/typed forms, ORM, autoescape, CSRF, env config, ignore rules | Demonstrate form validation; inspect own git for secrets |
 | Safety | 7 | Atomic operations and controlled rollback/503/log test, failure pages, provider errors | Run controlled isolated test on camera; do not disrupt production |

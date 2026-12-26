@@ -8,7 +8,7 @@
 
     <h1>{% trans "Create Your Account" %}</h1>
 
-    <p>{% trans "Your academic comeback starts here." %}</p>
+    <p>{% get_current_language as lang %}{% if lang == "tr" %}Hesabını oluşturmak için e-postana göndereceğimiz kodu bu tarayıcıda gir.{% else %}To create your account, enter the code we email you in this browser.{% endif %}</p>
 
     <form method="POST">
 
@@ -16,7 +16,7 @@
 
         {{ form.as_p }}
 
-        <button type="submit">{% trans "Create Account" %}</button>
+        <button type="submit">{% if lang == "tr" %}Doğrulama kodu gönder{% else %}Send verification code{% endif %}</button>
 
     </form>
     {% get_current_language as lang %}

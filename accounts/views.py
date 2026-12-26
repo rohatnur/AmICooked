@@ -1,34 +1,10 @@
 from config.safety import atomic_operation
 from django.utils.translation import gettext_lazy as _
 from django.shortcuts import render, redirect
-from django.contrib.auth import login
+from django.contrib.auth.views import PasswordResetConfirmView
+from django.contrib import messages
+from django.urls import reverse_lazy
 
-from .forms import RegisterForm
-
-
-@atomic_operation
-def register(request):
-
-    if request.method == 'POST':
-        form = RegisterForm(request.POST)
-
-        if form.is_valid():
-            user = form.save()
-            login(request, user)
-            from .models import Profile
-            from django.utils.translation import get_language
-            Profile.objects.get_or_create(user=user,defaults={"preferred_language":"tr" if get_language()=="tr" else "en"})
-
-            return redirect('dashboard:home')
-
-    else:
-        form = RegisterForm()
-
-    return render(
-        request,
-        'accounts/register.html',
-        {'form': form}
-    )
 from django.contrib.auth.decorators import login_required
 from django.utils.translation import activate
 from django.conf import settings
@@ -71,3 +47,13 @@ def language(request):
 
 def privacy(request):
     return render(request, "accounts/privacy.html")
+
+
+class ResetToLoginView(PasswordResetConfirmView):
+    template_name = "accounts/password_reset_confirm.html"
+    success_url = reverse_lazy("accounts:login")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, _("Your password has been successfully changed."))
+        return response

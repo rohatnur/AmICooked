@@ -33,7 +33,9 @@ PROFILE is optional until created; a user has at most one profile. EXAM_NOTES is
 
 | Route (representative) | Method | Contract |
 |---|---|---|
-| /accounts/register/, /accounts/login/ | GET/POST | Validate and establish account/session |
+| /accounts/register/ | GET/POST | Validate form and send a code. Store pending details with a password hash in the server session. |
+| /accounts/register/verify/ | GET/POST | Same browser, eight digits, 10 minutes, five attempts. Resend after 60 seconds. Create User and Profile atomically after verification, then redirect to login. |
+| /accounts/login/ | GET/POST | Authenticate and establish session |
 | /courses/add/ | GET/POST | Validate plain label and save owned course |
 | /courses/lectures/<id>/progress/ | POST | Owner check; bounded progress; write session/plan updates atomically |
 | /exams/ | GET | List owned exam preparation state |

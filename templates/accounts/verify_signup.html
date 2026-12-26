@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% load privacy %}
+{% block title %}{% if tr %}E-postanı doğrula{% else %}Verify your email{% endif %} | AmICooked{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>{% if tr %}E-postanı doğrula{% else %}Verify your email{% endif %}</h1>
+  <p>{% if tr %}{{ email|masked_email }} adresine gönderilen 8 haneli kodu 10 dakika içinde gir.{% else %}Enter the 8-digit code sent to {{ email|masked_email }} within 10 minutes.{% endif %}</p>
+  {% if error %}<p class="callout" role="alert">{{ error }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <p><label for="code">{% if tr %}Doğrulama kodu{% else %}Verification code{% endif %}</label>
+    <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" required autofocus></p>
+    <p><small>{% if tr %}Kalan deneme hakkı{% else %}Attempts left{% endif %} · {{ remaining }}</small></p>
+    <button type="submit">{% if tr %}Doğrula ve hesap oluştur{% else %}Verify and create account{% endif %}</button>
+  </form>
+  <p>{% if tr %}Kod gelmediyse spam klasörüne bak. Bir dakika sonra yeni kod isteyebilirsin.{% else %}Check your spam folder. You can request a new code after one minute.{% endif %}</p>
+  <form method="post">{% csrf_token %}
+    <button type="submit" name="action" value="resend" class="subtle">{% if tr %}Yeni kod gönder{% else %}Resend code{% endif %}</button>
+  </form>
+  <p><a href="{% url 'accounts:register' %}">{% if tr %}Kayıt formuna dön{% else %}Back to registration{% endif %}</a></p>
+</section>
+{% endblock %}

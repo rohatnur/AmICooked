@@ -114,3 +114,11 @@ The original local isolated regression suite passed 187 tests; Django checks and
 ### Performance follow-up
 
 The subsequent performance update passed 190 regression tests. See [performance verification](docs/PERFORMANCE_VERIFICATION.md) for query counts and the local test limits. No database migration is required.
+
+## Email verification for new accounts
+
+Use the same browser for registration and verification. Enter the eight-digit email code within ten minutes. Five incorrect submissions or expiry require a fresh registration. Resending after 60 seconds replaces the code. An account is created only after verification. Existing accounts keep working. Forgotten-password resets now redirect directly to login.
+
+Production uses the existing Django email backend (Brevo on Render). For local development with DEBUG enabled and no external provider configured, the console backend prints email to the local terminal. Use synthetic data only. The dummy backend cannot complete signup. Keep the database session backend. Schedule Django clearsessions to remove expired sessions. The code lifetime and session retention period are separate. The per-recipient cooldown uses the configured Django cache and is process-local with LocMemCache.
+
+Run python manage.py test --settings=config.settings_test for the isolated tests. Registration tests use the in-memory email outbox. Verify actual delivery separately on deployment.
