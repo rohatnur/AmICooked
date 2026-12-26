@@ -1,6 +1,6 @@
 # Final verification and rubric evidence
 
-Source baseline: Git archive commit 3d33f6ecef9accbb5715dd0ea6219faef92dadf7. The replacement package retains the actual logo and all existing modules. The new code has not yet been committed/pushed in the student's repository.
+Source reviewed: a5abf6f. The earlier safety update was committed as 57798bf. See PERFORMANCE_VERIFICATION.md for the follow-up measurements.
 
 ## Executed locally
 
@@ -8,7 +8,8 @@ Source baseline: Git archive commit 3d33f6ecef9accbb5715dd0ea6219faef92dadf7. Th
 |---|---|
 | Original regression suite after transaction wrapper update | 178 passed |
 | Added trustworthy-engineering tests | 9 passed |
-| Full suite after all code changes | 187 passed; 0 failures |
+| Safety milestone | 187 passed; 0 failures |
+| Performance follow-up | 3 additional tests, 190 passed in total |
 | Django system check | No issues |
 | Migration consistency | No changes detected |
 | Fresh database migration | Successful, local SQLite |
@@ -40,9 +41,9 @@ ERROR:amicooked.safety:operation=planner.views.availability error=DatabaseError 
 | Category | Points | Evidence | Still required |
 |---|---:|---|---|
 | Modularity | 15 | README architecture, separated forms/views/services/engine/models/templates/static | Explain real design |
-| Git commit / ownership | 10 | Existing real repository and commit history; this update is prepared for a new genuine commit | Review, commit and explain changes; no fabricated history |
+| Git commit / ownership | 10 | Existing real repository and commit history; performance update committed as a5abf6f | Review and explain changes; no fabricated history |
 | Technical report | 10 | Revised report, architecture/ERD, requirements, risk and test documentation | Review your name, evidence, and final report; submit PDF |
-| Functional completeness | 20 | 187 tests and production-style isolated smoke | Repeat full core flows live after deployment |
+| Functional completeness | 20 | 190 tests and production-style isolated smoke | Repeat full core flows live after deployment |
 | DB integrity / consistency | 10 | ORM FK and unique constraints, new validation checks, atomic writes, authorization and regression tests | Verify Neon records with demo user; code uses server-rendered forms |
 | Input + secret isolation | 8 | Plain label/typed forms, ORM, autoescape, CSRF, env config, ignore rules | Demonstrate form validation; inspect own git for secrets |
 | Safety | 7 | Atomic operations and controlled rollback/503/log test, failure pages, provider errors | Run controlled isolated test on camera; do not disrupt production |

@@ -5,11 +5,11 @@
 | Project detail | Information |
 |---|---|
 | Student | Rohat Nur Uzan |
-| Student number | 230201071 |
+| Source version | a5abf6f |
 | Department | Computer Engineering | Sivas University of Science and Technology |
 | Repository | github.com/rohatnur/AmICooked |
 | Live address | https://am-i-cooked.me |
-| Report | Revised technical project report | 25 December 2026 |
+| Report | Revised technical project report | 27 December 2026 |
 
 ### Executive summary
 
@@ -17,15 +17,15 @@ AmICooked is a student-focused planning web application that combines academic w
 
 ### Implementation and evidence
 
-The application uses Django with PostgreSQL, Render hosting, Neon database service and a Namecheap custom domain. The final source update adds explicit database failure handling, redacted error logging, input validation, database checks and privacy explanations while preserving the original application workflows.
+The application uses Django with PostgreSQL, Render hosting, Neon database service and a Namecheap custom domain. The application includes explicit database failure handling, redacted error logging, input validation, database checks and privacy explanations while preserving the original application workflows.
 
 | Local verification | Status |
 |---|---|
-| Full isolated test suite | 187 passed, zero failures |
+| Full isolated test suite | 190 passed, zero failures |
 | New trustworthy engineering tests | 9 passed |
 | Production-style smoke | Passed with local SQLite; live integration remains separate |
 
-The report distinguishes observed local results from live deployment checks that must still be demonstrated by the student. The final video and technical Q&A are separate submission requirements.
+Version a5abf6f reduces repeated database calls in planning, risk analysis and scenario comparisons. Only local benchmarks are reported.
 
 
 ## 1. Problem, scope and requirements
@@ -162,7 +162,7 @@ Users can amend estimates, capacity, scope or progress; alternative plans are ad
 
 ### Risk rule 3.0
 
-Let N be the number of lecture notes in the exam scope, R the remaining work units, A the assigned units before the deadline, and G = max(0, R − A). Incomplete workload P = R/N. Compute available work in isolation I = max(A, min(R, free units)); competition C = 100 × (I − A)/R when R > 0, otherwise zero.
+Let N be the number of lecture notes in the exam scope, R the remaining work units, A the assigned units before the deadline, and G = max(0, R - A). Incomplete workload P = R/N. Compute available work in isolation I = max(A, min(R, free units)); competition C = 100 × (I - A)/R when R > 0, otherwise zero.
 
 The score is the greater of a shortfall floor and round(0.30P + 0.60(G/N) + 0.10C). The floor is min(100, 50 + ceil(G/N)) if there is an unplanned gap; otherwise it is zero. The score is 0–100 for an available scope, not an exam grade or probability. An empty scope and past exam have no current score.
 
@@ -289,7 +289,8 @@ Check safe logs on Render when a request fails. Do not enable DEBUG publicly. A 
 |---|---|
 | Baseline regression after safety wrapper | 178 passed. |
 | New trustworthy-engineering tests | 9 passed. |
-| Final isolated regression suite | 187 passed, no failures. |
+| Query efficiency tests | 3 passed. |
+| Final isolated regression suite | 190 passed, no failures. |
 | Django system check / migrations | No issues / no model changes pending. |
 | Fresh local schema / static collection | Passed; hashed logo returned HTTP 200. |
 | Production-style isolated smoke | Register, login/logout, home, privacy, course persistence, weekly capacity and planner passed. |
@@ -307,6 +308,35 @@ The same test verifies the returned page text and logs only the operation phase 
 ### Test boundaries
 
 The test environment uses isolated SQLite and in-memory/mock email delivery. Production-style settings also use a disposable SQLite file for smoke checks. Live PostgreSQL row-lock behavior and actual Brevo delivery must be verified separately. Test results must not be described as a live Neon integration certification.
+
+
+## 13.1 Performance verification
+
+In an early version, a plan update repeatedly loaded exams, capacity and progress. A network trip for each query can delay a page even when the database processes each query quickly.
+
+### Changes in a5abf6f
+
+Django now loads related course and note records together. Each operation reuses the same capacity and progress data. A weekly update writes seven validated rows in a batch. The planner reuses identical forecasts within one calculation. Recovery checks compare deadline gaps before calculating the final score.
+
+### Local comparison
+
+The sample account had four courses with eight notes each. Each note took 60 estimated minutes. Exams were 4, 6, 8 and 16 days away. Daily capacity was two notes and 120 minutes. The table counts SQL statements with Django's test client and in-memory SQLite.
+
+| Operation | Before | After |
+|---|---|---|
+| Dashboard | 98 | 54 |
+| Planner page | 75 | 29 |
+| Plan update and redirect | 179 | 76 |
+| Risk list | 80 | 12 |
+| Recovery example with a shortfall | 1,800 | 43 |
+| Weekly routine update and redirect | 211 | 81 |
+| What If preview | 116 | 49 |
+
+### What the results show
+
+Three regression tests check query counts, plan stability and risk calculations. A separate comparison found identical task outputs in 400 comparisons across 100 synthetic cases and four rule versions. These checks do not cover all possible schedules.
+
+The recovery example took 7.19 seconds before and 2.69 seconds after in one local run. The dashboard used fewer queries but took slightly longer in that run. Real network latency and server startup time were not measured.
 
 
 ## 14. Risks, limitations and maintenance
@@ -337,7 +367,7 @@ Default Django User email duplicate checks occur in the registration form; the d
 | Rubric item | Evidence / demonstration |
 |---|---|
 | Architecture, quality (35) | README architecture, domain ERD, modular views/forms/services/engine, actual Git history and this revised report. |
-| Functional demo, database (30) | Core flow and persistence, validation and DB constraints, 187 isolated tests and production-style smoke; demonstrate live PostgreSQL records. |
+| Functional demo, database (30) | Core flow and persistence, validation and DB constraints, 190 isolated tests and production-style smoke; demonstrate live PostgreSQL records. |
 | Security, safety, ethics (20) | Typed forms, plain-text input, ORM, env secrets, atomic rollback/503/log test, masked email, password hashes, owner checks, privacy page. |
 | Presentation, mastery (15) | Student's own 20-minute recording, explanation of code and real commits, live Q&A. |
 
@@ -353,4 +383,4 @@ Default Django User email duplicate checks occur in the registration form; the d
 
 Review this report and the live verification status. Commit tested source updates without including private .env, databases or virtual environments. Verify the deployment with personal demo data. Record the required screen and webcam video in 20 minutes or less and submit its accessible link, the repository URL and the 15–20 page PDF on time.
 
-The instructor must assess the submitted work and individual technical explanation. No source-code package alone guarantees the final grade.
+Live observations by the student include a What If comparison and a note that still showed 20% progress after a page refresh. The retained progress is UI evidence. Direct database verification is a separate step.
