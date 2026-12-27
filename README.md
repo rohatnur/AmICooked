@@ -9,16 +9,25 @@ A bilingual, individual Django project for university students. AmICooked helps 
 
 ```mermaid
 flowchart LR
-    B["Browser: HTML, CSS, JavaScript"] -->|"HTTPS / forms"| R["Render · Gunicorn / Django"]
-    R --> U["URLs, middleware, views, forms"]
-    U --> S["Planner, analysis, progress, achievement services"]
-    S --> E["Pure scheduler and risk rules"]
-    U --> O["Django ORM / transactions"]
-    S --> O
-    O --> DB[("PostgreSQL · Neon")]
-    U --> MAIL["Brevo HTTPS · transactional email"]
-    R --> W["WhiteNoise · collected static assets"]
-    U --> SAFE["Atomic operations + safe diagnostics"]
+    U["Browser<br/>HTML · CSS · JavaScript"]
+    R["Render<br/>Gunicorn / WSGI"]
+    D["Python / Django<br/>URLs · Views · Forms<br/>Templates · Authentication"]
+    A["Modular Applications<br/>Business Logic · Risk · Planning"]
+    O["Django Models / ORM<br/>Transactions"]
+    N[("Neon<br/>PostgreSQL")]
+
+    U <-->|HTTPS| R
+    R <--> D
+    D <--> A
+    A <--> O
+    O <--> N
+
+    DNS["Namecheap / DNS"] -.-> R
+    G["Git / GitHub"] -. Deployment .-> R
+    D --> W["WhiteNoise<br/>Static Assets"]
+    A --> B["Brevo<br/>Email Service"]
+    E["Environment Variables"] -.-> D
+    D --> S["Security & Safety<br/>Validation · Rollback · Logging"]
 ```
 
 The custom domain is registered with Namecheap and points to Render. Neon stores persistent PostgreSQL records; local development defaults to SQLite. Django renders HTML and validates server-side form submissions. This is a server-rendered application, not a public REST API. See [data model and request flows](docs/ARCHITECTURE.md) for table relationships and route contracts.
