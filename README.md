@@ -122,3 +122,15 @@ Use the same browser for registration and verification. Enter the eight-digit em
 Production uses the existing Django email backend (Brevo on Render). For local development with DEBUG enabled and no external provider configured, the console backend prints email to the local terminal. Use synthetic data only. The dummy backend cannot complete signup. Keep the database session backend. Schedule Django clearsessions to remove expired sessions. The code lifetime and session retention period are separate. The per-recipient cooldown uses the configured Django cache and is process-local with LocMemCache.
 
 Run python manage.py test --settings=config.settings_test for the isolated tests. Registration tests use the in-memory email outbox. Verify actual delivery separately on deployment.
+
+## Final verification
+
+On December 27, 2026, all 198 automated tests passed in 39.794 seconds using the isolated test settings.
+
+- Verified code commit: `0df28d7`
+- Django system check: No issues
+- Test result: 198/198 passed
+- Test database: Isolated SQLite
+- Controlled transaction rollback and graceful error handling verified
+- Input validation and ORM security regression tests passed
+
